@@ -77,7 +77,7 @@ static const CGFloat kStatusBarHeight = 22;
 
 - (instancetype)init {
     NSRect frame = NSMakeRect(0, 0, 900, 640);
-    NSWindow *win = [[NSWindow alloc] initWithContentRect:frame
+    NSWindow *win = [[N2EditorWindow alloc] initWithContentRect:frame
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable
         backing:NSBackingStoreBuffered defer:YES];
     win.minSize = NSMakeSize(320, 200);
@@ -97,7 +97,10 @@ static const CGFloat kStatusBarHeight = 22;
         [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(appWillTerminate:)
                                                    name:NSApplicationWillTerminateNotification object:nil];
         static BOOL firstWindow = YES;
-        if (firstWindow) {
+        if ([self applyStickyFrame]) {
+            firstWindow = NO;
+            self.shouldCascadeWindows = NO;
+        } else if (firstWindow) {
             firstWindow = NO;
             [win center];
             self.windowFrameAutosaveName = @"Notepad2XSMainWindow";
@@ -154,6 +157,8 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
     _statusLeft = [self makeStatusLabel];
     _statusLeft.frame = NSMakeRect(8, 3, b.size.width * 0.55, 16);
     _statusLeft.autoresizingMask = NSViewWidthSizable;
+    // 點一下狀態列的算式答案：切換十進位／十六進位／二進位／八進位（與 Windows 版相同）
+    [_statusLeft addGestureRecognizer:[[NSClickGestureRecognizer alloc] initWithTarget:self action:@selector(cycleMathBase:)]];
     _statusRight = [self makeStatusLabel];
     _statusRight.alignment = NSTextAlignmentRight;
     _statusRight.frame = NSMakeRect(b.size.width * 0.55, 3, b.size.width * 0.45 - 10, 16);
@@ -283,9 +288,11 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
 - (void)settingsChanged:(NSNotification *)n {
     // 字型、反向色彩以外的設定不需要重套語法樣式（整份重新上色在大檔案上很慢）
     NSSet *keys = n.userInfo[N2SettingsChangedKeys];
-    BOOL styles = !keys || [keys intersectsSet:[NSSet setWithObjects:N2KeyFontName, N2KeyFontSize, N2KeyInvertColors, nil]];
+    BOOL styles = !keys || [keys intersectsSet:[NSSet setWithObjects:N2KeyFontName, N2KeyFontSize, N2KeyInvertColors,
+                                                           N2KeyFontName2, N2KeyFontSize2, N2KeyUseSecondStyle, N2KeySyntaxStyles, N2KeySyntaxExtensions, nil]];
     [self applySettingsRestyle:styles];
     if ([keys containsObject:N2KeyAlwaysShowTabBar]) [self ensureTabBarShown];
+    if ([keys containsObject:N2KeyTitleMode] || [keys containsObject:N2KeyLanguageIndicator]) [self synchronizeWindowTitleWithDocumentName];
 }
 
 - (void)applySettings { [self applySettingsRestyle:YES]; }
@@ -301,9 +308,8 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
 - (void)applyViewSettings:(ScintillaView *)v restyle:(BOOL)restyle {
     NSString *lang = self.doc ? self.doc.effectiveLanguageID : @"text";
     if (restyle) N2SyntaxApply(v, lang, N2Settings.fontName, N2Settings.fontSize, N2Settings.invertColors);
-    S(v, SCI_SETWRAPMODE, self.effectiveWordWrap ? SC_WRAP_WORD : SC_WRAP_NONE);
-    S(v, SCI_SETWRAPVISUALFLAGS, N2Settings.wrapSymbols ? SC_WRAPVISUALFLAG_END : SC_WRAPVISUALFLAG_NONE);
     S(v, SCI_SETTABWIDTH, N2Settings.tabWidth);
+    [self applyWrapSettings:v];
     S(v, SCI_SETINDENT, 0);
     S(v, SCI_SETUSETABS, !N2Settings.tabsAsSpaces);
     S(v, SCI_SETVIEWWS, N2Settings.showWhitespace ? SCWS_VISIBLEALWAYS : SCWS_INVISIBLE);
@@ -429,8 +435,8 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
 
 - (void)showMessage:(NSString *)message info:(NSString *)info {
     NSAlert *a = [NSAlert new];
-    a.messageText = message;
-    if (info) a.informativeText = info;
+    a.messageText = N2L(message);   // 核心程式回報的固定訊息也在這裡翻譯
+    if (info) a.informativeText = N2L(info);
     [a beginSheetModalForWindow:self.window completionHandler:nil];
 }
 
@@ -520,7 +526,7 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
     sptr_t a = S(v, SCI_GETSELECTIONSTART), b = S(v, SCI_GETSELECTIONEND);
     BOOL wholeWord = NO;
     const sptr_t wa = S(v, SCI_WORDSTARTPOSITION, a, 1), wb = S(v, SCI_WORDENDPOSITION, a, 1);
-    if (a == b && mode == N2HighlightWordNoSelection) { a = wa; b = wb; wholeWord = YES; }   // 沒有選取：標示游標所在單字
+    if (a == b && (mode == N2HighlightWordNoSelection || mode == N2HighlightWordAndSelection)) { a = wa; b = wb; wholeWord = YES; }   // 沒有選取：標示游標所在單字
     else if (b > a && a == wa && b == wb) wholeWord = mode == N2HighlightWord;
     else if (mode == N2HighlightWord) return;
     if (b <= a || b - a > 256 || S(v, SCI_GETSELECTIONS) > 1 || S(v, SCI_SELECTIONISRECTANGLE)) return;
@@ -566,6 +572,7 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
     if (NSString *answer = [self evaluatedExpressionForMode:[NSUserDefaults.standardUserDefaults integerForKey:N2KeyEvalMode]])
         [left appendFormat:@"　　＝ %@", answer];
     _statusLeft.stringValue = left;
+    _statusLeft.toolTip = [left containsString:@"　　＝ "] ? N2L(@"點一下切換十進位、十六進位、二進位、八進位") : nil;
 
     Document *doc = self.doc;
     NSString *eol = @"LF";
@@ -615,7 +622,7 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
 
 - (BOOL)rejectIfReadOnly {
     if (!S(_primary, SCI_GETREADONLY)) return NO;
-    [self showMessage:@"文件目前已鎖定（唯讀），無法修改。" info:@"請先解密或解除鎖定。"];
+    [self showMessage:N2L(@"文件目前已鎖定（唯讀），無法修改。") info:N2L(@"請先解密或解除鎖定。")];
     return YES;
 }
 
@@ -663,10 +670,10 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
     };
     if (!doc.isDocumentEdited) { reload(); return; }
     NSAlert *a = [NSAlert new];
-    a.messageText = @"要捨棄未儲存的修改嗎？";
-    a.informativeText = [NSString stringWithFormat:@"將以「%@」重新讀取檔案，目前的修改會遺失。", N2EncodingDisplayName(enc)];
-    [a addButtonWithTitle:@"重新載入"];
-    [a addButtonWithTitle:@"取消"];
+    a.messageText = N2L(@"要捨棄未儲存的修改嗎？");
+    a.informativeText = [NSString stringWithFormat:N2L(@"將以「%@」重新讀取檔案，目前的修改會遺失。"), N2EncodingDisplayName(enc)];
+    [a addButtonWithTitle:N2L(@"重新載入")];
+    [a addButtonWithTitle:N2L(@"取消")];
     [a beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) {
         if (r == NSAlertFirstButtonReturn) reload();
     }];
@@ -676,14 +683,14 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
 
 - (IBAction)goToLine:(id)sender {
     NSAlert *a = [NSAlert new];
-    a.messageText = @"跳至行";
-    a.informativeText = [NSString stringWithFormat:@"輸入行號（%d～%ld），也可以輸入「行,欄」。", N2LineNumberStart, (long)[self send:SCI_GETLINECOUNT] + N2LineNumberStart - 1];
+    a.messageText = N2L(@"跳至行");
+    a.informativeText = [NSString stringWithFormat:N2L(@"輸入行號（%d～%ld），也可以輸入「行,欄」。"), N2LineNumberStart, (long)[self send:SCI_GETLINECOUNT] + N2LineNumberStart - 1];
     NSTextField *field = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 220, 24)];
     sptr_t cur = [self send:SCI_LINEFROMPOSITION w:[self send:SCI_GETCURRENTPOS]];
     field.stringValue = [NSString stringWithFormat:@"%ld", (long)cur + N2LineNumberStart];
     a.accessoryView = field;
-    [a addButtonWithTitle:@"跳至"];
-    [a addButtonWithTitle:@"取消"];
+    [a addButtonWithTitle:N2L(@"跳至")];
+    [a addButtonWithTitle:N2L(@"取消")];
     a.window.initialFirstResponder = field;
     ScintillaView *v = self.sci;
     [a beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) {
@@ -908,6 +915,8 @@ NSData *N2SciFindPattern(NSString *text, N2FindOptions o) {
     if (handled) return cloud;
     BOOL extra = [self validateExtraItem:item handled:&handled];
     if (handled) return extra;
+    BOOL behavior = [self validateBehaviorItem:item handled:&handled];
+    if (handled) return behavior;
     struct { SEL sel; BOOL on; } toggles[] = {
         {@selector(toggleWordWrap:), N2Settings.wordWrap},
         {@selector(toggleLineNumbers:), N2Settings.showLineNumbers},

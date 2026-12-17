@@ -1,4 +1,5 @@
 // 編輯 → 表格模式（CSV／TSV）：解析、儲存格編輯、列／欄增刪與套用沿用 Windows 版 CsvTableCore.h
+#import "Localization.h"
 #import "EditorWindowController.h"
 #import "N2Common.h"
 #import "Document.h"
@@ -45,10 +46,10 @@ static NSMutableSet *gCsvWindows;
     if ((self = [super initWithWindow:win])) {
         _editor = ed;
         NSData *u8 = ed.textAsUTF8;
-        if (u8.length > xs::csv::maxInputBytes) { [ed showMessage:@"文件超過 16 MiB，無法以表格模式開啟。" info:nil]; return nil; }
+        if (u8.length > xs::csv::maxInputBytes) { [ed showMessage:N2L(@"文件超過 16 MiB，無法以表格模式開啟。") info:nil]; return nil; }
         NSString *text = [[NSString alloc] initWithData:u8 encoding:NSUTF8StringEncoding];
         // 解碼失敗不能當成空表格：否則「套用」會把整份文件換成空白表格
-        if (!text) { [ed showMessage:@"文件含有無效的文字，無法以表格模式開啟。" info:@"請先用正確的編碼重新載入。"]; return nil; }
+        if (!text) { [ed showMessage:N2L(@"文件含有無效的文字，無法以表格模式開啟。") info:N2L(@"請先用正確的編碼重新載入。")]; return nil; }
         _source = N2ToWide(text);
         int eol = (int)[ed send:SCI_GETEOLMODE];
         _eol = eol == SC_EOL_CRLF ? L"\r\n" : eol == SC_EOL_CR ? L"\r" : L"\n";
@@ -62,19 +63,19 @@ static NSMutableSet *gCsvWindows;
 
 - (void)build {
     NSView *v = self.window.contentView;
-    NSTextField *l = [NSTextField labelWithString:@"分隔符："];
+    NSTextField *l = [NSTextField labelWithString:N2L(@"分隔符：")];
     l.frame = NSMakeRect(16, 528, 60, 18); l.autoresizingMask = NSViewMinYMargin;
     [v addSubview:l];
     _delimiter = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(76, 522, 110, 26) pullsDown:NO];
-    [_delimiter addItemsWithTitles:@[@"逗號 ,", @"Tab", @"分號 ;"]];
+    [_delimiter addItemsWithTitles:@[N2L(@"逗號 ,"), @"Tab", N2L(@"分號 ;")]];
     [_delimiter selectItemAtIndex:_delim == L'\t' ? 1 : 0];
     _delimiter.target = self; _delimiter.action = @selector(delimiterChanged:);
     _delimiter.autoresizingMask = NSViewMinYMargin;
     [v addSubview:_delimiter];
-    _header = [NSButton checkboxWithTitle:@"第一筆作為標題" target:self action:@selector(headerChanged:)];
+    _header = [NSButton checkboxWithTitle:N2L(@"第一筆作為標題") target:self action:@selector(headerChanged:)];
     _header.frame = NSMakeRect(196, 526, 140, 20); _header.autoresizingMask = NSViewMinYMargin;
     [v addSubview:_header];
-    NSArray *ops = @[@"新增列", @"插入列", @"刪除列", @"新增欄", @"插入欄", @"刪除欄"];
+    NSArray *ops = @[N2L(@"新增列"), N2L(@"插入列"), N2L(@"刪除列"), N2L(@"新增欄"), N2L(@"插入欄"), N2L(@"刪除欄")];
     NSMutableArray *btns = [NSMutableArray array];
     CGFloat x = 344;
     for (NSUInteger i = 0; i < ops.count; i++) {
@@ -102,13 +103,13 @@ static NSMutableSet *gCsvWindows;
     _status.textColor = NSColor.secondaryLabelColor;
     _status.autoresizingMask = NSViewWidthSizable | NSViewMaxYMargin;
     [v addSubview:_status];
-    NSButton *edit = [NSButton buttonWithTitle:@"編輯儲存格" target:self action:@selector(editCell:)];
+    NSButton *edit = [NSButton buttonWithTitle:N2L(@"編輯儲存格") target:self action:@selector(editCell:)];
     edit.frame = NSMakeRect(16, 12, 110, 32);
-    NSButton *copy = [NSButton buttonWithTitle:@"拷貝選取列" target:self action:@selector(copyRows:)];
+    NSButton *copy = [NSButton buttonWithTitle:N2L(@"拷貝選取列") target:self action:@selector(copyRows:)];
     copy.frame = NSMakeRect(130, 12, 110, 32);
-    NSButton *cancel = [NSButton buttonWithTitle:@"取消" target:self action:@selector(cancel:)];
+    NSButton *cancel = [NSButton buttonWithTitle:N2L(@"取消") target:self action:@selector(cancel:)];
     cancel.frame = NSMakeRect(686, 12, 96, 32); cancel.keyEquivalent = @"\033"; cancel.autoresizingMask = NSViewMinXMargin;
-    NSButton *apply = [NSButton buttonWithTitle:@"套用" target:self action:@selector(apply:)];
+    NSButton *apply = [NSButton buttonWithTitle:N2L(@"套用") target:self action:@selector(apply:)];
     apply.frame = NSMakeRect(788, 12, 96, 32); apply.autoresizingMask = NSViewMinXMargin;
     for (NSView *b in @[edit, copy, cancel, apply]) [v addSubview:b];
     _editButtons = [btns arrayByAddingObjectsFromArray:@[edit, apply]];
@@ -123,9 +124,9 @@ static NSMutableSet *gCsvWindows;
     } catch (const xs::csv::ParseError &e) {
         _table = xs::csv::Table();
         _parsed = NO;
-        NSString *why = e.kind == xs::csv::ErrorKind::Nul ? @"內容含有 NUL 字元，不支援。"
-                      : e.kind == xs::csv::ErrorKind::Limit ? @"超過表格大小上限。"
-                      : [NSString stringWithFormat:@"格式錯誤：第 %zu 筆、第 %zu 欄（可試著改選分隔符）。", e.row, e.column];
+        NSString *why = e.kind == xs::csv::ErrorKind::Nul ? N2L(@"內容含有 NUL 字元，不支援。")
+                      : e.kind == xs::csv::ErrorKind::Limit ? N2L(@"超過表格大小上限。")
+                      : [NSString stringWithFormat:N2L(@"格式錯誤：第 %zu 筆、第 %zu 欄（可試著改選分隔符）。"), e.row, e.column];
         _status.stringValue = why;
         _status.textColor = NSColor.systemRedColor;
     }
@@ -138,7 +139,7 @@ static NSMutableSet *gCsvWindows;
     for (size_t c = 0; c < _table.columns; c++) {
         NSTableColumn *col = [[NSTableColumn alloc] initWithIdentifier:[NSString stringWithFormat:@"%zu", c]];
         NSString *title = header ? N2FromWide(xs::csv::displayed(_table, _changes, 0, c)) : @"";
-        col.title = title.length ? title : [NSString stringWithFormat:@"欄 %zu", c + 1];
+        col.title = title.length ? title : [NSString stringWithFormat:N2L(@"欄 %zu"), c + 1];
         col.width = 140;
         [_tv addTableColumn:col];
     }
@@ -152,11 +153,11 @@ static NSMutableSet *gCsvWindows;
     for (NSButton *b in _editButtons) b.enabled = !_readOnly && _parsed;
     if (!_parsed) return;
     _status.textColor = NSColor.secondaryLabelColor;
-    NSMutableString *s = [NSMutableString stringWithFormat:@"%zu 筆資料、%zu 欄　作用欄：%ld",
+    NSMutableString *s = [NSMutableString stringWithFormat:N2L(@"%zu 筆資料、%zu 欄　作用欄：%ld"),
                           _table.rows.size() - self.headerRows, _table.columns, (long)_activeColumn + 1];
-    if (_table.uneven) [s appendString:@"　（各筆欄位數不一致，缺少的欄位以空白顯示）"];
-    if (!_changes.empty()) [s appendFormat:@"　待套用的儲存格：%zu", _changes.size()];
-    if (_readOnly) [s appendString:@"　（文件唯讀，只能查看與拷貝）"];
+    if (_table.uneven) [s appendString:N2L(@"　（各筆欄位數不一致，缺少的欄位以空白顯示）")];
+    if (!_changes.empty()) [s appendFormat:N2L(@"　待套用的儲存格：%zu"), _changes.size()];
+    if (_readOnly) [s appendString:N2L(@"　（文件唯讀，只能查看與拷貝）")];
     _status.stringValue = s;
 }
 
@@ -185,7 +186,7 @@ static NSMutableSet *gCsvWindows;
     size_t r = (size_t)row + self.headerRows, c = (size_t)col;
     if (c >= _table.rows[r].size()) { NSBeep(); return; }   // 不整齊資料中不存在的欄位
     NSAlert *a = [NSAlert new];
-    a.messageText = [NSString stringWithFormat:@"第 %ld 筆、%@", (long)row + 1, _tv.tableColumns[(NSUInteger)col].title];
+    a.messageText = [NSString stringWithFormat:N2L(@"第 %ld 筆、%@"), (long)row + 1, _tv.tableColumns[(NSUInteger)col].title];
     NSScrollView *sv = [[NSScrollView alloc] initWithFrame:NSMakeRect(0, 0, 460, 200)];
     sv.hasVerticalScroller = YES; sv.borderType = NSBezelBorder;
     NSTextView *tv = [[NSTextView alloc] initWithFrame:sv.bounds];
@@ -195,9 +196,9 @@ static NSMutableSet *gCsvWindows;
     tv.editable = !_readOnly;
     sv.documentView = tv;
     a.accessoryView = sv;
-    [a addButtonWithTitle:_readOnly ? @"關閉" : @"確定"];
-    if (!_readOnly) [a addButtonWithTitle:@"取消"];
-    [a addButtonWithTitle:@"拷貝內容"];
+    [a addButtonWithTitle:_readOnly ? N2L(@"關閉") : N2L(@"確定")];
+    if (!_readOnly) [a addButtonWithTitle:N2L(@"取消")];
+    [a addButtonWithTitle:N2L(@"拷貝內容")];
     a.window.initialFirstResponder = tv;
     [a beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse resp) {
         if (resp == NSAlertFirstButtonReturn && !self->_readOnly) {
@@ -235,7 +236,7 @@ static NSMutableSet *gCsvWindows;
         if (act.kind == K::AddRow) [_tv selectRowIndexes:[NSIndexSet indexSetWithIndex:(NSUInteger)MAX(0, _tv.numberOfRows - 1)] byExtendingSelection:NO];
     } catch (const std::exception &e) {
         NSAlert *a = [NSAlert new];
-        a.messageText = @"無法執行這個操作（可能超過表格大小上限）。";
+        a.messageText = N2L(@"無法執行這個操作（可能超過表格大小上限）。");
         [a beginSheetModalForWindow:self.window completionHandler:nil];
     }
 }
@@ -271,7 +272,7 @@ static NSMutableSet *gCsvWindows;
     try { final = _changes.empty() ? _source : xs::csv::applyChanges(_source, _table, _changes, _delim); }
     catch (const std::exception &) {
         NSAlert *a = [NSAlert new];
-        a.messageText = @"套用失敗，原文沒有修改。";
+        a.messageText = N2L(@"套用失敗，原文沒有修改。");
         [a beginSheetModalForWindow:self.window completionHandler:nil];
         return;
     }
@@ -291,7 +292,7 @@ static NSMutableSet *gCsvWindows;
 - (IBAction)showCsvTable:(id)sender {
     NSString *ext = self.doc.fileURL.pathExtension.lowercaseString;
     if (!([ext isEqualToString:@"csv"] || [ext isEqualToString:@"tsv"]) || self.doc.isCryptoLocked) {
-        [self showMessage:@"表格模式只適用於已開啟的 .csv／.tsv 檔案。" info:@"加密的 CSV 需要先解密。"];
+        [self showMessage:N2L(@"表格模式只適用於已開啟的 .csv／.tsv 檔案。") info:N2L(@"加密的 CSV 需要先解密。")];
         return;
     }
     [N2CsvTableWindow showForEditor:self];

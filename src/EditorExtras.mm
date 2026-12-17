@@ -189,8 +189,19 @@ static void SetClipboard(NSString *s) {
     [self send:SCI_SETMULTIPASTE w:SC_MULTIPASTE_EACH];
     [self updateStatus];
 }
-- (IBAction)editOccurrences:(id)sender { [self editOccurrencesFrom:0 to:[self send:SCI_GETLENGTH] wholeWord:YES]; }
-- (IBAction)editOccurrencesAnywhere:(id)sender { [self editOccurrencesFrom:0 to:[self send:SCI_GETLENGTH] wholeWord:NO]; }
+// 「在整份文件中編輯單字」關閉時，只修改畫面上看得到的行
+- (void)editVisibleOrAll:(BOOL)wholeWord {
+    sptr_t from = 0, to = [self send:SCI_GETLENGTH];
+    if (![UD() boolForKey:N2KeyEditWholeDocument]) {
+        sptr_t top = [self send:SCI_GETFIRSTVISIBLELINE];
+        from = [self send:SCI_POSITIONFROMLINE w:[self send:SCI_DOCLINEFROMVISIBLE w:top]];
+        to = [self send:SCI_GETLINEENDPOSITION w:[self send:SCI_DOCLINEFROMVISIBLE w:top + [self send:SCI_LINESONSCREEN] - 1]];
+    }
+    [self editOccurrencesFrom:from to:to wholeWord:wholeWord];
+}
+- (IBAction)editOccurrences:(id)sender { [self editVisibleOrAll:YES]; }
+- (IBAction)editOccurrencesAnywhere:(id)sender { [self editVisibleOrAll:NO]; }
+- (IBAction)toggleEditWholeDocument:(id)sender { [UD() setBool:![UD() boolForKey:N2KeyEditWholeDocument] forKey:N2KeyEditWholeDocument]; }
 - (IBAction)editOccurrencesInLine:(id)sender {
     sptr_t line = [self send:SCI_LINEFROMPOSITION w:[self send:SCI_GETCURRENTPOS]];
     [self editOccurrencesFrom:[self send:SCI_POSITIONFROMLINE w:line] to:[self send:SCI_GETLINEENDPOSITION w:line] wholeWord:YES];
@@ -351,7 +362,7 @@ static void SetClipboard(NSString *s) {
 - (IBAction)alignLines:(id)sender {
     if ([self rejectIfReadOnly] || ![self requireSimpleSelection]) return;
     NSPopUpButton *p = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0, 0, 260, 26) pullsDown:NO];
-    for (NSString *t in @[@"靠左對齊", @"靠右對齊", @"置中對齊", @"左右對齊", @"左右對齊（段落最後一行除外）"]) [p addItemWithTitle:N2L(t)];
+    for (NSString *t in @[N2L(@"靠左對齊"), N2L(@"靠右對齊"), N2L(@"置中對齊"), N2L(@"左右對齊"), N2L(@"左右對齊（段落最後一行除外）")]) [p addItemWithTitle:N2L(t)];
     [p selectItemAtIndex:MIN(4, MAX(0, [UD() integerForKey:@"AlignMode"]))];
     [self runForm:N2L(@"對齊行…") info:N2L(@"處理選取的行；沒有選取時處理目前行。") accessory:p first:nil ok:^{
         NSInteger mode = p.indexOfSelectedItem;
@@ -395,7 +406,7 @@ static void SetClipboard(NSString *s) {
 #pragma mark - 檔案
 
 // 可以直接操作的本機檔案（壓縮檔成員、雲端文件沒有自己的本機檔案）
-- (NSURL *)plainFileURL {
+- (NSURL *)plainFileURL {   // 也給 EditorBehavior.mm 使用
     Document *d = self.doc;
     return d.cloud || d.archiveLink || N2IsArchiveWorkURL(d.fileURL) ? nil : d.fileURL;
 }
@@ -502,7 +513,7 @@ static void SetClipboard(NSString *s) {
     NSURL *app = [NSWorkspace.sharedWorkspace URLForApplicationToOpenURL:u];
     // 預設程式就是本程式時開啟沒有意義：改讓使用者選擇
     if (!app || [app.path isEqualToString:NSBundle.mainBundle.bundlePath]) { [self openWithApplication:sender]; return; }
-    [NSWorkspace.sharedWorkspace openURL:u];
+    [self saveBeforeRunningTool:^{ [NSWorkspace.sharedWorkspace openURL:u]; }];
 }
 
 - (IBAction)openWithApplication:(id)sender {
@@ -514,9 +525,11 @@ static void SetClipboard(NSString *s) {
     p.message = N2L(@"選擇要用來開啟這個檔案的程式。");
     [p beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) {
         if (r != NSModalResponseOK || !p.URL) return;
-        [NSWorkspace.sharedWorkspace openURLs:@[u] withApplicationAtURL:p.URL configuration:[NSWorkspaceOpenConfiguration configuration]
-                            completionHandler:^(NSRunningApplication *app, NSError *e) {
-            if (e) dispatch_async(dispatch_get_main_queue(), ^{ [self presentError:e]; });
+        [self saveBeforeRunningTool:^{
+            [NSWorkspace.sharedWorkspace openURLs:@[u] withApplicationAtURL:p.URL configuration:[NSWorkspaceOpenConfiguration configuration]
+                                completionHandler:^(NSRunningApplication *app, NSError *e) {
+                if (e) dispatch_async(dispatch_get_main_queue(), ^{ [self presentError:e]; });
+            }];
         }];
     }];
 }
@@ -530,6 +543,11 @@ static void SetClipboard(NSString *s) {
         NSString *cmd = f.stringValue;
         if (![cmd stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet].length) return;
         [UD() setObject:cmd forKey:@"LastRunCommand"];
+        [self saveBeforeRunningTool:^{ [self launchShellCommand:cmd]; }];
+    }];
+}
+
+- (void)launchShellCommand:(NSString *)cmd {
         NSTask *t = [NSTask new];
         t.executableURL = [NSURL fileURLWithPath:@"/bin/zsh"];
         t.arguments = @[@"-c", cmd];
@@ -553,7 +571,6 @@ static void SetClipboard(NSString *s) {
                 [self showMessage:[NSString stringWithFormat:N2L(@"命令執行失敗（代碼 %d）。"), status] info:text];
             });
         });
-    }];
 }
 
 #pragma mark - 設定：自動關閉標籤、失去焦點時儲存、檔案變更通知、標題與 Esc
@@ -586,7 +603,7 @@ static void SetClipboard(NSString *s) {
 
 // 檔案變更通知：視窗成為作用中時比對磁碟上的修改時間
 - (void)checkFileChangedOnDisk {
-    NSInteger mode = [UD() integerForKey:N2KeyChangeNotify];
+    NSInteger mode = self.alwaysAutoReload ? N2ChangeNotifyReload : [UD() integerForKey:N2KeyChangeNotify];
     Document *d = self.doc;
     NSURL *u = self.plainFileURL;
     if (mode == N2ChangeNotifyOff || !u || !d.fileModificationDate || self.window.attachedSheet || NSApp.modalWindow) return;
@@ -611,9 +628,9 @@ static void SetClipboard(NSString *s) {
 - (NSString *)windowTitleForDocumentDisplayName:(NSString *)displayName {
     NSURL *u = self.plainFileURL;
     NSInteger mode = [UD() integerForKey:N2KeyTitleMode];
-    if (!u || mode == N2TitleName) return displayName;
+    if (!u || mode == N2TitleName) return [self decoratedTitle:displayName];
     NSString *folder = u.URLByDeletingLastPathComponent.path.stringByAbbreviatingWithTildeInPath;
-    return mode == N2TitleFull ? [folder stringByAppendingPathComponent:displayName] : [NSString stringWithFormat:@"%@ [%@]", displayName, folder];
+    return [self decoratedTitle:mode == N2TitleFull ? [folder stringByAppendingPathComponent:displayName] : [NSString stringWithFormat:@"%@ [%@]", displayName, folder]];
 }
 
 // Esc：有多重選取或選取時先交給編輯區取消；回傳 YES 代表已處理
@@ -636,6 +653,7 @@ static void SetClipboard(NSString *s) {
         item.state = item.tag == mode ? NSControlStateValueOn : NSControlStateValueOff;
         return YES;
     }
+    if (a == @selector(toggleEditWholeDocument:)) { item.state = [UD() boolForKey:N2KeyEditWholeDocument] ? NSControlStateValueOn : NSControlStateValueOff; return YES; }
     if (a == @selector(setEvalMode:)) { item.state = item.tag == [UD() integerForKey:N2KeyEvalMode] ? NSControlStateValueOn : NSControlStateValueOff; return YES; }
     if (a == @selector(toggleTransparency:)) { item.state = self.window.alphaValue < 1 ? NSControlStateValueOn : NSControlStateValueOff; return YES; }
     if (a == @selector(toggleFileReadOnly:)) {
@@ -717,7 +735,7 @@ static void SetClipboard(NSString *s) {
         s.hasVerticalScroller = YES; s.borderType = NSBezelBorder; s.documentView = _table;
         [_window.contentView addSubview:s];
         CGFloat x = 12;
-        for (NSArray *b in @[@[@"移除", @"removeFavorite:"], @[@"上移", @"moveFavoriteUp:"], @[@"下移", @"moveFavoriteDown:"]]) {
+        for (NSArray *b in @[@[N2L(@"移除"), @"removeFavorite:"], @[N2L(@"上移"), @"moveFavoriteUp:"], @[N2L(@"下移"), @"moveFavoriteDown:"]]) {
             NSButton *button = [NSButton buttonWithTitle:N2L(b[0]) target:self action:NSSelectorFromString(b[1])];
             [button sizeToFit];
             button.frameOrigin = NSMakePoint(x, 10);
@@ -758,15 +776,6 @@ void N2InstallFavoritesMenu(NSMenu *menu) {
 
 // Esc 功能與「失去焦點時儲存」：整個程式只安裝一次
 void N2InstallExtras(void) {
-    [UD() registerDefaults:@{N2KeyHighlightMode: @(N2HighlightSelection), N2KeyEvalMode: @(N2EvalSelection), N2KeyChangeNotify: @(N2ChangeNotifyAsk)}];
-    // 視窗標題模式改變時更新所有視窗
-    static NSInteger titleMode = [UD() integerForKey:N2KeyTitleMode];
-    [NSNotificationCenter.defaultCenter addObserverForName:NSUserDefaultsDidChangeNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
-        if (titleMode == [UD() integerForKey:N2KeyTitleMode]) return;
-        titleMode = [UD() integerForKey:N2KeyTitleMode];
-        for (NSDocument *d in NSDocumentController.sharedDocumentController.documents)
-            for (NSWindowController *wc in d.windowControllers) [wc synchronizeWindowTitleWithDocumentName];
-    }];
     [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown handler:^NSEvent *(NSEvent *e) {
         if (e.keyCode != 53 || (e.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagOption | NSEventModifierFlagControl | NSEventModifierFlagShift))) return e;
         EditorWindowController *ed = e.window.windowController;

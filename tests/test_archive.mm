@@ -2,6 +2,7 @@
 // 涵蓋：中文成員名稱、以 - 開頭的惡意成員名稱（不得被當成選項執行）、硬連結、7z、tar.gz、加密 ZIP 成員
 #import <Cocoa/Cocoa.h>
 #import "ArchiveEdit.h"
+NSString *N2L(NSString *s) { return s; }   // 測試不載入翻譯表
 
 static int fails = 0, passes = 0;
 static void Check(bool ok, NSString *name) {

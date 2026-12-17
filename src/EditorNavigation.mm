@@ -13,6 +13,7 @@
 #import "ScintillaView.h"
 #import "ArchiveEdit.h"
 #import "HtmlLayoutWindow.h"
+#import "EditorExtras.h"
 #import <objc/runtime.h>
 #include "SciLexer.h"
 #include "JsonFormatCore.h"
@@ -45,6 +46,12 @@ static BOOL N2AutoPair(ScintillaView *v, unichar key);
         if (owner && N2AutoPair(owner, [s characterAtIndex:0])) return;
     }
     [super insertText:string replacementRange:replacementRange];
+}
+// ⌘／⌃＋滾輪：依設定整頁捲動或縮放文字
+- (void)scrollWheel:(NSEvent *)e {
+    ScintillaView *owner = (ScintillaView *)self.superview;
+    while (owner && ![owner isKindOfClass:ScintillaView.class]) owner = (ScintillaView *)owner.superview;
+    if (!owner || !N2HandleModifierWheel(owner, e)) [super scrollWheel:e];
 }
 // 設定「按滑鼠右鍵時移動文字游標」：點在選取範圍外才移動
 - (NSMenu *)menuForEvent:(NSEvent *)e {

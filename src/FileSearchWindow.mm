@@ -146,7 +146,7 @@ static uint64_t Ticks(NSDate *d) { return (uint64_t)((d.timeIntervalSince1970 + 
     NSWindow *win = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 900, 560)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable
         backing:NSBackingStoreBuffered defer:YES];
-    win.title = @"搜尋檔案";
+    win.title = N2L(@"搜尋檔案");
     win.minSize = NSMakeSize(700, 360);
     if ((self = [super initWithWindow:win])) {
         _results = [NSMutableArray array];
@@ -163,17 +163,17 @@ static NSTextField *Lbl(NSString *s, NSRect r) { NSTextField *l = [NSTextField l
 
 - (void)build {
     NSView *v = self.window.contentView;
-    [v addSubview:Lbl(@"位置：", NSMakeRect(16, 526, 50, 18))];
+    [v addSubview:Lbl(N2L(@"位置："), NSMakeRect(16, 526, 50, 18))];
     _where = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(64, 520, 220, 26) pullsDown:NO];
     _where.autoresizingMask = NSViewMinYMargin;
-    [_where addItemWithTitle:@"家目錄"];
+    [_where addItemWithTitle:N2L(@"家目錄")];
     _where.lastItem.representedObject = NSHomeDirectory();
-    [_where addItemWithTitle:@"全部（整台電腦）"];
+    [_where addItemWithTitle:N2L(@"全部（整台電腦）")];
     _where.lastItem.representedObject = @"/";
     for (NSString *vol in [NSFileManager.defaultManager contentsOfDirectoryAtPath:@"/Volumes" error:nil]) {
         NSString *p = [@"/Volumes" stringByAppendingPathComponent:vol];
         if ([[NSFileManager.defaultManager destinationOfSymbolicLinkAtPath:p error:nil] isEqualToString:@"/"]) continue;   // 開機磁碟的別名
-        [_where addItemWithTitle:[NSString stringWithFormat:@"磁碟：%@", vol]];
+        [_where addItemWithTitle:[NSString stringWithFormat:N2L(@"磁碟：%@"), vol]];
         _where.lastItem.representedObject = p;
     }
     [_where.menu addItem:NSMenuItem.separatorItem];
@@ -181,17 +181,17 @@ static NSTextField *Lbl(NSString *s, NSRect r) { NSTextField *l = [NSTextField l
     _where.lastItem.action = @selector(chooseFolder:);
     _where.lastItem.target = self;
     [v addSubview:_where];
-    [v addSubview:Lbl(@"檔名：", NSMakeRect(296, 526, 50, 18))];
+    [v addSubview:Lbl(N2L(@"檔名："), NSMakeRect(296, 526, 50, 18))];
     _names = [[NSTextField alloc] initWithFrame:NSMakeRect(344, 522, 240, 24)];
-    _names.placeholderString = @"*.xls,*.doc（可用 *，逗號分隔）";
+    _names.placeholderString = N2L(@"*.xls,*.doc（可用 *，逗號分隔）");
     _names.autoresizingMask = NSViewMinYMargin;
     [v addSubview:_names];
     _date = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(592, 520, 140, 26) pullsDown:NO];
-    [_date addItemsWithTitles:@[@"全部日期", @"1 小時內", @"1 日內", @"7 日內", @"30 日內", @"1 年內"]];
+    [_date addItemsWithTitles:@[N2L(@"全部日期"), N2L(@"1 小時內"), N2L(@"1 日內"), N2L(@"7 日內"), N2L(@"30 日內"), N2L(@"1 年內")]];
     _date.autoresizingMask = NSViewMinYMargin;
     [v addSubview:_date];
     _size = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(736, 520, 148, 26) pullsDown:NO];
-    [_size addItemsWithTitles:@[@"全部大小", @"大於 1 MB", @"大於 10 MB", @"大於 100 MB", @"大於 1 GB", @"大於 10 GB"]];
+    [_size addItemsWithTitles:@[N2L(@"全部大小"), N2L(@"大於 1 MB"), N2L(@"大於 10 MB"), N2L(@"大於 100 MB"), N2L(@"大於 1 GB"), N2L(@"大於 10 GB")]];
     _size.autoresizingMask = NSViewMinYMargin;
     [v addSubview:_size];
 
@@ -204,11 +204,11 @@ static NSTextField *Lbl(NSString *s, NSRect r) { NSTextField *l = [NSTextField l
     _content.autoresizingMask = NSViewMinYMargin | NSViewWidthSizable;
     [v addSubview:_content];
 
-    _start = [NSButton buttonWithTitle:@"開始搜尋" target:self action:@selector(start:)];
+    _start = [NSButton buttonWithTitle:N2L(@"開始搜尋") target:self action:@selector(start:)];
     _start.frame = NSMakeRect(12, 450, 110, 32); _start.keyEquivalent = @"\r"; _start.autoresizingMask = NSViewMinYMargin;
-    _stop = [NSButton buttonWithTitle:@"停止" target:self action:@selector(stop:)];
+    _stop = [NSButton buttonWithTitle:N2L(@"停止") target:self action:@selector(stop:)];
     _stop.frame = NSMakeRect(124, 450, 90, 32); _stop.enabled = NO; _stop.autoresizingMask = NSViewMinYMargin;
-    _save = [NSButton buttonWithTitle:@"儲存搜尋結果…" target:self action:@selector(saveResults:)];
+    _save = [NSButton buttonWithTitle:N2L(@"儲存搜尋結果…") target:self action:@selector(saveResults:)];
     _save.frame = NSMakeRect(216, 450, 140, 32); _save.enabled = NO; _save.autoresizingMask = NSViewMinYMargin;
     for (NSView *b in @[_start, _stop, _save]) [v addSubview:b];
 
@@ -216,7 +216,7 @@ static NSTextField *Lbl(NSString *s, NSRect r) { NSTextField *l = [NSTextField l
     sv.hasVerticalScroller = YES; sv.borderType = NSBezelBorder;
     sv.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     _table = [[NSTableView alloc] initWithFrame:sv.bounds];
-    NSArray *cols = @[@[@"name", @"檔名", @240], @[@"size", @"大小", @90], @[@"modified", @"最後修改時間", @150], @[@"folder", @"路徑", @360]];
+    NSArray *cols = @[@[@"name", N2L(@"檔名"), @240], @[@"size", N2L(@"大小"), @90], @[@"modified", N2L(@"最後修改時間"), @150], @[@"folder", N2L(@"路徑"), @360]];
     for (NSArray *c in cols) {
         NSTableColumn *col = [[NSTableColumn alloc] initWithIdentifier:c[0]];
         col.title = c[1]; col.width = [c[2] doubleValue];
@@ -227,12 +227,12 @@ static NSTextField *Lbl(NSString *s, NSRect r) { NSTextField *l = [NSTextField l
     _table.usesAlternatingRowBackgroundColors = YES;
     _table.target = self; _table.doubleAction = @selector(openSelected:);
     NSMenu *menu = [NSMenu new];
-    [menu addItemWithTitle:@"開啟（使用 Notepad2XS）" action:@selector(openSelected:) keyEquivalent:@""].target = self;
-    [menu addItemWithTitle:@"在 Finder 中顯示" action:@selector(revealSelected:) keyEquivalent:@""].target = self;
+    [menu addItemWithTitle:N2L(@"開啟（使用 Notepad2XS）") action:@selector(openSelected:) keyEquivalent:@""].target = self;
+    [menu addItemWithTitle:N2L(@"在 Finder 中顯示") action:@selector(revealSelected:) keyEquivalent:@""].target = self;
     _table.menu = menu;
     sv.documentView = _table;
     [v addSubview:sv];
-    _status = [NSTextField labelWithString:@"準備就緒"];
+    _status = [NSTextField labelWithString:N2L(@"準備就緒")];
     _status.frame = NSMakeRect(16, 14, 868, 18);
     _status.textColor = NSColor.secondaryLabelColor;
     _status.autoresizingMask = NSViewWidthSizable | NSViewMaxYMargin;
@@ -262,7 +262,7 @@ static NSTextField *Lbl(NSString *s, NSRect r) { NSTextField *l = [NSTextField l
 
 - (void)start:(id)sender {
     std::vector<std::wstring> filters = xs::fileSearch::patterns(N2ToWide(_names.stringValue));
-    if (filters.empty()) { _status.stringValue = @"檔名條件只支援 * 與逗號，不能包含路徑或 ? : \" < > | 等字元。"; return; }
+    if (filters.empty()) { _status.stringValue = N2L(@"檔名條件只支援 * 與逗號，不能包含路徑或 ? : \" < > | 等字元。"); return; }
     // 內容條件：格式有誤時提示並保留上一次的結果
     // 只有空白時等同留空（不限內容）；其他情況保留原文字（與 Windows 版相同，片語可含前後空白）
     NSString *contentText = _content.stringValue.length > 4096 ? [_content.stringValue substringToIndex:4096] : _content.stringValue;
@@ -294,7 +294,7 @@ static NSTextField *Lbl(NSString *s, NSRect r) { NSTextField *l = [NSTextField l
     auto cancel = std::make_shared<std::atomic<bool>>(false);
     _cancel = cancel;
     [self setRunning:YES];
-    _status.stringValue = @"搜尋中…";
+    _status.stringValue = N2L(@"搜尋中…");
     NSDate *t0 = NSDate.date;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSSet *skip = [root isEqualToString:@"/"] ? [NSSet setWithArray:@[@"/System", @"/dev", @"/private/var/vm", @"/Volumes", @"/cores", @"/private/var/db"]] : [NSSet set];
@@ -332,7 +332,7 @@ static NSTextField *Lbl(NSString *s, NSRect r) { NSTextField *l = [NSTextField l
                 dispatch_async(dispatch_get_main_queue(), ^{
                     [self->_results addObjectsFromArray:b];
                     [self->_table reloadData];
-                    self->_status.stringValue = [NSString stringWithFormat:@"搜尋中…已檢查 %lu 個檔案，找到 %lu 個", (unsigned long)s, (unsigned long)self->_results.count];
+                    self->_status.stringValue = [NSString stringWithFormat:N2L(@"搜尋中…已檢查 %lu 個檔案，找到 %lu 個"), (unsigned long)s, (unsigned long)self->_results.count];
                 });
             }
         }
@@ -342,9 +342,9 @@ static NSTextField *Lbl(NSString *s, NSRect r) { NSTextField *l = [NSTextField l
             [self->_results addObjectsFromArray:b];
             [self->_table reloadData];
             [self setRunning:NO];
-            self->_status.stringValue = [NSString stringWithFormat:@"%@：找到 %lu 個檔案（耗時 %.1f 秒）%@", stopped ? @"已停止" : @"完成",
+            self->_status.stringValue = [NSString stringWithFormat:N2L(@"%@：找到 %lu 個檔案（耗時 %.1f 秒）%@"), stopped ? N2L(@"已停止") : N2L(@"完成"),
                                          (unsigned long)self->_results.count, -t0.timeIntervalSinceNow,
-                                         self->_results.count >= 100000 ? @"，已達 100,000 筆上限" : @""];
+                                         self->_results.count >= 100000 ? N2L(@"，已達 100,000 筆上限") : @""];
         });
     });
 }
@@ -397,7 +397,7 @@ static NSTextField *Lbl(NSString *s, NSRect r) { NSTextField *l = [NSTextField l
 
 - (void)saveResults:(id)sender {
     NSSavePanel *p = [NSSavePanel savePanel];
-    p.nameFieldStringValue = @"搜尋結果.csv";
+    p.nameFieldStringValue = N2L(@"搜尋結果.csv");
     [p beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) {
         if (r != NSModalResponseOK) return;
         std::wstring out = L"﻿\"檔名\",\"大小\",\"最後修改時間\",\"路徑\"\r\n";

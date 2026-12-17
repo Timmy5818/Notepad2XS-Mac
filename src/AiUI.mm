@@ -1,3 +1,4 @@
+#import "Localization.h"
 #import "AiUI.h"
 #import "N2Common.h"
 #import "EditorWindowController.h"
@@ -35,7 +36,7 @@ static BOOL SavePrefs(NSString **error) {
     NSData *data = [NSData dataWithBytes:json.data() length:json.size()];
     std::fill(json.begin(), json.end(), '\0');
     OSStatus st = N2KeychainWrite(kAiService, @"default", data);
-    if (st != errSecSuccess) { if (error) *error = @"無法寫入鑰匙圈。"; return NO; }
+    if (st != errSecSuccess) { if (error) *error = N2L(@"無法寫入鑰匙圈。"); return NO; }
     return YES;
 }
 
@@ -200,12 +201,12 @@ static void RunAiJob(NSWindow *parent, NSString *title, std::string (^work)(std:
     [spin startAnimation:nil];
     NSTextField *label = [NSTextField labelWithString:title];
     label.frame = NSMakeRect(54, 56, 310, 18);
-    NSButton *stop = [NSButton buttonWithTitle:@"取消" target:nil action:nil];
+    NSButton *stop = [NSButton buttonWithTitle:N2L(@"取消") target:nil action:nil];
     stop.frame = NSMakeRect(270, 10, 96, 32);
     stop.keyEquivalent = @"\033";
     [N2BlockTarget attach:stop block:^(id sender) {
         *cancel = true;
-        label.stringValue = @"正在取消…";
+        label.stringValue = N2L(@"正在取消…");
     }];
     for (NSView *v in @[spin, label, stop]) [panel.contentView addSubview:v];
     [parent beginSheet:panel completionHandler:nil];
@@ -216,7 +217,7 @@ static void RunAiJob(NSWindow *parent, NSString *title, std::string (^work)(std:
         try { result = work(cancel); ok = YES; }
         catch (const AiCancelled &) { error = nil; }
         catch (const std::exception &e) { error = ErrText(e); }
-        catch (...) { error = @"發生未知錯誤，原文未變更。"; }
+        catch (...) { error = N2L(@"發生未知錯誤，原文未變更。"); }
         BOOL cancelled = *cancel;
         dispatch_async(dispatch_get_main_queue(), ^{
             [parent endSheet:panel];
@@ -279,13 +280,13 @@ static void RunAiStreamJob(NSWindow *parent, NSString *title,
     NSTextView *tv = nil;
     NSScrollView *sv = TextArea(NSMakeRect(16, 56, 528, 242), &tv, NO);
     sv.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
-    NSButton *stop = [NSButton buttonWithTitle:@"停止" target:nil action:nil];
+    NSButton *stop = [NSButton buttonWithTitle:N2L(@"停止") target:nil action:nil];
     stop.frame = NSMakeRect(448, 12, 96, 32);
     stop.autoresizingMask = NSViewMinXMargin;
     stop.keyEquivalent = @"\033";
     [N2BlockTarget attach:stop block:^(id sender) {
         *cancel = true;
-        label.stringValue = @"正在停止…";
+        label.stringValue = N2L(@"正在停止…");
     }];
     for (NSView *x in @[spin, label, sv, stop]) [v addSubview:x];
     [parent beginSheet:panel completionHandler:nil];
@@ -311,7 +312,7 @@ static void RunAiStreamJob(NSWindow *parent, NSString *title,
         }
         catch (const AiCancelled &) { error = nil; }
         catch (const std::exception &e) { error = ErrText(e); }
-        catch (...) { error = @"發生未知錯誤，原文未變更。"; }
+        catch (...) { error = N2L(@"發生未知錯誤，原文未變更。"); }
         BOOL cancelled = *cancel;
         dispatch_async(dispatch_get_main_queue(), ^{
             [timer invalidate];
@@ -329,7 +330,7 @@ static void ShowResult(NSWindow *parent, const std::string &answer, NSString *no
                                             styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskResizable
                                               backing:NSBackingStoreBuffered defer:YES];
     NSView *v = p.contentView;
-    NSTextField *title = [NSTextField labelWithString:note ?: @"AI 結果（只顯示，不修改原文）"];
+    NSTextField *title = [NSTextField labelWithString:note ?: N2L(@"AI 結果（只顯示，不修改原文）")];
     title.frame = NSMakeRect(16, 404, 588, 20);
     title.autoresizingMask = NSViewWidthSizable | NSViewMinYMargin;
     [v addSubview:title];
@@ -339,10 +340,10 @@ static void ShowResult(NSWindow *parent, const std::string &answer, NSString *no
     tv.string = N2FromUTF8(answer);
     tv.selectable = YES;
     [v addSubview:sv];
-    NSButton *copy = [NSButton buttonWithTitle:@"全部拷貝" target:nil action:nil];
+    NSButton *copy = [NSButton buttonWithTitle:N2L(@"全部拷貝") target:nil action:nil];
     copy.frame = NSMakeRect(392, 12, 110, 32);
     copy.autoresizingMask = NSViewMinXMargin;
-    NSButton *close = [NSButton buttonWithTitle:@"關閉" target:nil action:nil];
+    NSButton *close = [NSButton buttonWithTitle:N2L(@"關閉") target:nil action:nil];
     close.frame = NSMakeRect(504, 12, 100, 32);
     close.keyEquivalent = @"\r";
     close.autoresizingMask = NSViewMinXMargin;
@@ -362,7 +363,7 @@ static void ReviewResult(NSWindow *parent, const std::string &answer, NSString *
                                             styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskResizable
                                               backing:NSBackingStoreBuffered defer:YES];
     NSView *v = p.contentView;
-    NSTextField *title = [NSTextField labelWithString:[NSString stringWithFormat:@"AI 結果預覽：確認後「%@」", action]];
+    NSTextField *title = [NSTextField labelWithString:[NSString stringWithFormat:N2L(@"AI 結果預覽：確認後「%@」"), action]];
     title.frame = NSMakeRect(16, 404, 588, 20);
     title.autoresizingMask = NSViewWidthSizable | NSViewMinYMargin;
     [v addSubview:title];
@@ -372,9 +373,9 @@ static void ReviewResult(NSWindow *parent, const std::string &answer, NSString *
     tv.string = N2FromUTF8(xs::orNormalizeEol(answer, SC_EOL_LF)) ?: @"";
     tv.selectable = YES;
     [v addSubview:sv];
-    NSButton *copy = [NSButton buttonWithTitle:@"全部拷貝" target:nil action:nil];
+    NSButton *copy = [NSButton buttonWithTitle:N2L(@"全部拷貝") target:nil action:nil];
     copy.frame = NSMakeRect(16, 12, 110, 32);
-    NSButton *cancel = [NSButton buttonWithTitle:@"取消" target:nil action:nil];
+    NSButton *cancel = [NSButton buttonWithTitle:N2L(@"取消") target:nil action:nil];
     cancel.frame = NSMakeRect(372, 12, 100, 32);
     cancel.keyEquivalent = @"\033";
     cancel.autoresizingMask = NSViewMinXMargin;
@@ -416,8 +417,8 @@ static NSString *ApplyScope(AiSnapshot &s, int scope) {
     if (scope == N2AiScopeSelection) { s.start = s.selStart; s.end = s.selEnd; }
     else { s.start = 0; s.end = (long)s.bytes.size(); }
     s.text = s.bytes.substr((size_t)s.start, (size_t)(s.end - s.start));
-    if (s.text.size() > xs::orInputLimit) return @"待處理文字超過 128 KiB，請縮小選取範圍。";
-    if (s.text.find('\0') != std::string::npos) return @"待處理文字包含 NUL 或超過 128 KiB。";
+    if (s.text.size() > xs::orInputLimit) return N2L(@"待處理文字超過 128 KiB，請縮小選取範圍。");
+    if (s.text.find('\0') != std::string::npos) return N2L(@"待處理文字包含 NUL 或超過 128 KiB。");
     return nil;
 }
 
@@ -426,7 +427,7 @@ static void OpenAnswerFile(const std::string &answer, NSWindow *parent) {
     NSMutableData *d = [NSMutableData dataWithBytes:"\xEF\xBB\xBF" length:3];
     [d appendBytes:answer.data() length:answer.size()];
     if (![d writeToFile:path options:NSDataWritingWithoutOverwriting error:nil]) {
-        Alert(parent, @"無法建立 AI 結果檔，請檢查權限與磁碟空間。", nil);
+        Alert(parent, N2L(@"無法建立 AI 結果檔，請檢查權限與磁碟空間。"), nil);
         return;
     }
     [NSDocumentController.sharedDocumentController openDocumentWithContentsOfURL:[NSURL fileURLWithPath:path] display:YES
@@ -441,7 +442,7 @@ static void ApplyAnswer(EditorWindowController *ed, const AiSnapshot &s, xs::AiO
     NSData *now = ed.textAsUTF8;
     BOOL same = now.length == s.bytes.size() && memcmp(now.bytes, s.bytes.data(), s.bytes.size()) == 0;
     if (!same || [ed send:SCI_GETREADONLY] || ed.doc.isCryptoLocked || [ed send:SCI_GETEOLMODE] != s.eol) {
-        ShowResult(w, answer, @"等待期間文件已變更或已無法編輯，原文未被覆蓋。結果如下，可拷貝使用：");
+        ShowResult(w, answer, N2L(@"等待期間文件已變更或已無法編輯，原文未被覆蓋。結果如下，可拷貝使用："));
         return;
     }
     std::string bytes = xs::orNormalizeEol(answer, s.eol);
@@ -509,7 +510,7 @@ static NSMutableSet *gPromptWindows;
 
 - (void)build {
     NSView *v = self.window.contentView;
-    NSTextField *t = [NSTextField labelWithString:@"AI 指令（Prompt）：　⌘↩ 執行"];
+    NSTextField *t = [NSTextField labelWithString:N2L(@"AI 指令（Prompt）：　⌘↩ 執行")];
     t.frame = NSMakeRect(16, 512, 400, 18);
     t.autoresizingMask = NSViewMinYMargin;
     [v addSubview:t];
@@ -519,23 +520,23 @@ static NSMutableSet *gPromptWindows;
     ps.autoresizingMask = NSViewWidthSizable | NSViewMinYMargin;
     _prompt.delegate = self;
     [v addSubview:ps];
-    _run = [NSButton buttonWithTitle:@"執行" target:self action:@selector(run:)];
+    _run = [NSButton buttonWithTitle:N2L(@"執行") target:self action:@selector(run:)];
     _run.frame = NSMakeRect(546, 474, 140, 32);
     _run.keyEquivalent = @"\r";
     _run.keyEquivalentModifierMask = NSEventModifierFlagCommand;
     _run.autoresizingMask = NSViewMinXMargin | NSViewMinYMargin;
     [v addSubview:_run];
-    _history = [self pulldown:@"歷史紀錄" frame:NSMakeRect(546, 442, 140, 26)];
-    _templates = [self pulldown:@"指令範本" frame:NSMakeRect(546, 412, 140, 26)];
-    _output = [self pulldown:@"結果處理設定" frame:NSMakeRect(546, 382, 140, 26)];
+    _history = [self pulldown:N2L(@"歷史紀錄") frame:NSMakeRect(546, 442, 140, 26)];
+    _templates = [self pulldown:N2L(@"指令範本") frame:NSMakeRect(546, 412, 140, 26)];
+    _output = [self pulldown:N2L(@"結果處理設定") frame:NSMakeRect(546, 382, 140, 26)];
     for (NSPopUpButton *p in @[_history, _templates, _output]) [v addSubview:p];
 
-    NSTextField *pv = [NSTextField labelWithString:@"實際送出的內容（預覽）："];
+    NSTextField *pv = [NSTextField labelWithString:N2L(@"實際送出的內容（預覽）：")];
     pv.frame = NSMakeRect(16, 354, 300, 18);
     pv.autoresizingMask = NSViewMinYMargin;
     [v addSubview:pv];
     // 送出範圍：有選取時預設「選取文字」，沒有選取時預設「整份文件」
-    NSTextField *sl = [NSTextField labelWithString:@"送出："];
+    NSTextField *sl = [NSTextField labelWithString:N2L(@"送出：")];
     sl.frame = NSMakeRect(420, 354, 50, 18);
     sl.alignment = NSTextAlignmentRight;
     sl.autoresizingMask = NSViewMinXMargin | NSViewMinYMargin;
@@ -543,9 +544,9 @@ static NSMutableSet *gPromptWindows;
     _scope = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(472, 348, 216, 26) pullsDown:NO];
     _scope.autoresizingMask = NSViewMinXMargin | NSViewMinYMargin;
     BOOL hasSelection = _snap.selEnd > _snap.selStart;
-    [_scope addItemWithTitle:@"整份文件"]; _scope.lastItem.tag = N2AiScopeDocument;
-    if (hasSelection) { [_scope addItemWithTitle:@"選取文字"]; _scope.lastItem.tag = N2AiScopeSelection; }
-    [_scope addItemWithTitle:@"只送出指令"]; _scope.lastItem.tag = N2AiScopeInstruction;
+    [_scope addItemWithTitle:N2L(@"整份文件")]; _scope.lastItem.tag = N2AiScopeDocument;
+    if (hasSelection) { [_scope addItemWithTitle:N2L(@"選取文字")]; _scope.lastItem.tag = N2AiScopeSelection; }
+    [_scope addItemWithTitle:N2L(@"只送出指令")]; _scope.lastItem.tag = N2AiScopeInstruction;
     [_scope selectItemWithTag:hasSelection ? N2AiScopeSelection : N2AiScopeDocument];
     _scope.target = self; _scope.action = @selector(scopeChanged:);
     [v addSubview:_scope];
@@ -562,7 +563,7 @@ static NSMutableSet *gPromptWindows;
     _service.lineBreakMode = NSLineBreakByTruncatingTail;
     _service.autoresizingMask = NSViewWidthSizable;
     [v addSubview:_service];
-    NSButton *cancel = [NSButton buttonWithTitle:@"取消" target:self action:@selector(cancel:)];
+    NSButton *cancel = [NSButton buttonWithTitle:N2L(@"取消") target:self action:@selector(cancel:)];
     cancel.frame = NSMakeRect(586, 12, 100, 32);
     cancel.keyEquivalent = @"\033";
     cancel.autoresizingMask = NSViewMinXMargin;
@@ -581,10 +582,10 @@ static NSMutableSet *gPromptWindows;
         NSMenuItem *it = [_history.menu addItemWithTitle:shortText action:@selector(pickHistory:) keyEquivalent:@""];
         it.target = self; it.tag = (NSInteger)i;
     }
-    if (p.prompts.empty()) [_history.menu addItemWithTitle:@"（沒有歷史紀錄）" action:nil keyEquivalent:@""];
+    if (p.prompts.empty()) [_history.menu addItemWithTitle:N2L(@"（沒有歷史紀錄）") action:nil keyEquivalent:@""];
     else {
         [_history.menu addItem:NSMenuItem.separatorItem];
-        NSMenuItem *c = [_history.menu addItemWithTitle:@"清除歷史紀錄" action:@selector(clearHistory:) keyEquivalent:@""];
+        NSMenuItem *c = [_history.menu addItemWithTitle:N2L(@"清除歷史紀錄") action:@selector(clearHistory:) keyEquivalent:@""];
         c.target = self;
     }
     // 指令範本
@@ -594,10 +595,10 @@ static NSMutableSet *gPromptWindows;
         it.target = self; it.tag = (NSInteger)i;
         it.state = (NSInteger)i == _templateIndex ? NSControlStateValueOn : NSControlStateValueOff;
     }
-    NSMenuItem *custom = [_templates.menu addItemWithTitle:@"自訂指令" action:nil keyEquivalent:@""];
+    NSMenuItem *custom = [_templates.menu addItemWithTitle:N2L(@"自訂指令") action:nil keyEquivalent:@""];
     custom.state = _templateIndex < 0 ? NSControlStateValueOn : NSControlStateValueOff;
     [_templates.menu addItem:NSMenuItem.separatorItem];
-    NSMenuItem *manage = [_templates.menu addItemWithTitle:@"管理範本…" action:@selector(manageTemplates:) keyEquivalent:@""];
+    NSMenuItem *manage = [_templates.menu addItemWithTitle:N2L(@"管理範本…") action:@selector(manageTemplates:) keyEquivalent:@""];
     manage.target = self;
     // 結果處理
     while (_output.numberOfItems > 1) [_output removeItemAtIndex:1];
@@ -606,10 +607,10 @@ static NSMutableSet *gPromptWindows;
         it.target = self; it.tag = i;
         it.state = kOutputs[i] == _mode ? NSControlStateValueOn : NSControlStateValueOff;
     }
-    [_output itemAtIndex:0].title = [NSString stringWithFormat:@"結果：%@", OutputName(_mode)];
+    [_output itemAtIndex:0].title = [NSString stringWithFormat:N2L(@"結果：%@"), OutputName(_mode)];
     std::string model = xs::aiSelectedModel(p);
-    _service.stringValue = [NSString stringWithFormat:@"服務：%@　模型：%@", N2FromUTF8(xs::aiProviderName(p.provider)),
-                            model.empty() ? @"（尚未選擇）" : N2FromUTF8(model)];
+    _service.stringValue = [NSString stringWithFormat:N2L(@"服務：%@　模型：%@"), N2FromUTF8(xs::aiProviderName(p.provider)),
+                            model.empty() ? N2L(@"（尚未選擇）") : N2FromUTF8(model)];
 }
 
 - (void)loadInitialPrompt {
@@ -645,7 +646,7 @@ static NSMutableSet *gPromptWindows;
         std::string req = xs::aiRequest(p.provider, N2ToUTF8(_prompt.string), _snap.text, xs::aiSelectedModel(p),
                                         xs::aiIsNewProvider(p.provider));
         auto contents = xs::aiPromptContents(p.provider, req);
-        _preview.string = [NSString stringWithFormat:@"【系統指令（system）】\n%@\n\n【使用者內容（user）】\n%@",
+        _preview.string = [NSString stringWithFormat:N2L(@"【系統指令（system）】\n%@\n\n【使用者內容（user）】\n%@"),
                            N2FromUTF8(contents.first), N2FromUTF8(contents.second)];
         _preview.textColor = NSColor.textColor;
         _run.enabled = N2ToUTF8(_prompt.string).find_first_not_of(" \t\r\n") != std::string::npos;
@@ -710,14 +711,14 @@ static NSMutableSet *gPromptWindows;
     catch (const std::exception &e) { Alert(self.window, ErrText(e), nil); return; }
     xs::orRemember(p, instruction);
     NSString *err = nil;
-    if (!SavePrefs(&err)) NSLog(@"AI 歷史保存失敗：%@", err);
+    if (!SavePrefs(&err)) NSLog(N2L(@"AI 歷史保存失敗：%@"), err);
     xs::AiProvider provider = p.provider;
     std::string key = p.activeKey(), model = xs::aiSelectedModel(p), endpoint = Endpoint(p);
     AiSnapshot snap = _snap;
     xs::AiOutputMode mode = _mode;
     [self finish];
     if (!ed) return;
-    NSString *title = [NSString stringWithFormat:@"%@ 處理中…", N2FromUTF8(xs::aiProviderName(provider))];
+    NSString *title = [NSString stringWithFormat:N2L(@"%@ 處理中…"), N2FromUTF8(xs::aiProviderName(provider))];
     if (streaming) {
         // 新服務：邊收邊顯示，可按「停止」；完整接收後先預覽，再確認套用
         RunAiStreamJob(ed.window, title, ^std::string(std::shared_ptr<std::atomic<bool>> cancel, std::function<void(const std::string &)> progress) {
@@ -725,7 +726,7 @@ static NSMutableSet *gPromptWindows;
             if (reply.first == 200) return reply.second;
             return xs::aiAnswer(provider, reply.first, reply.second);   // 錯誤狀態：取得服務的錯誤說明
         }, ^(BOOL ok, const std::string &answer, NSString *error) {
-            if (!ok) { if (error) Alert(ed.window, @"人工智慧處理失敗。", error); return; }
+            if (!ok) { if (error) Alert(ed.window, N2L(@"人工智慧處理失敗。"), error); return; }
             if (mode == xs::AiOutputMode::displayOnly) { ShowResult(ed.window, answer, nil); return; }
             std::string result = answer;   // 區塊會在稍後執行：複製一份（不能保留參數的參考）
             ReviewResult(ed.window, result, OutputName(mode), ^{ ApplyAnswer(ed, snap, mode, result); });
@@ -736,7 +737,7 @@ static NSMutableSet *gPromptWindows;
         auto reply = AiHttp(provider, key, request, xs::AiOperation::generate, model, {}, cancel);
         return xs::aiAnswer(provider, reply.first, reply.second);
     }, ^(BOOL ok, const std::string &answer, NSString *error) {
-        if (!ok) { if (error) Alert(ed.window, @"人工智慧處理失敗。", error); return; }
+        if (!ok) { if (error) Alert(ed.window, N2L(@"人工智慧處理失敗。"), error); return; }
         ApplyAnswer(ed, snap, mode, answer);
     });
 }
@@ -745,7 +746,7 @@ static NSMutableSet *gPromptWindows;
 
 void N2AiRunForEditor(EditorWindowController *ed) {
     if ([ed send:SCI_SELECTIONISRECTANGLE] || [ed send:SCI_GETSELECTIONS] != 1) {
-        Alert(ed.window, @"人工智慧請使用單一、連續的文字選取範圍。", nil);
+        Alert(ed.window, N2L(@"人工智慧請使用單一、連續的文字選取範圍。"), nil);
         return;
     }
     AiSnapshot s;
@@ -756,7 +757,7 @@ void N2AiRunForEditor(EditorWindowController *ed) {
     s.caret = [ed send:SCI_GETCURRENTPOS];
     s.eol = (int)[ed send:SCI_GETEOLMODE];
     if (!xs::aiConnectionReady(Prefs())) {
-        Alert(ed.window, @"請先在「工具 → 人工智慧 → 連接設定」完成所選服務的連接設定。", nil);
+        Alert(ed.window, N2L(@"請先在「工具 → 人工智慧 → 連接設定」完成所選服務的連接設定。"), nil);
         return;
     }
     N2AiPromptWindow *w = [[N2AiPromptWindow alloc] initWithEditor:ed snapshot:s];
@@ -790,7 +791,7 @@ void N2AiRunForEditor(EditorWindowController *ed) {
 - (instancetype)init {
     NSWindow *win = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 560, 392)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable backing:NSBackingStoreBuffered defer:YES];
-    win.title = @"人工智慧連接設定";
+    win.title = N2L(@"人工智慧連接設定");
     if ((self = [super initWithWindow:win])) { [self build]; [win center]; }
     return self;
 }
@@ -799,17 +800,17 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
 
 - (void)build {
     NSView *v = self.window.contentView;
-    [v addSubview:L(@"服務：", NSMakeRect(10, 344, 110, 20))];
+    [v addSubview:L(N2L(@"服務："), NSMakeRect(10, 344, 110, 20))];
     _provider = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(124, 339, 250, 26) pullsDown:NO];
     for (int i = 0; i < kProviderCount; i++) [_provider addItemWithTitle:N2FromUTF8(xs::aiProviderName((xs::AiProvider)i))];
     _provider.target = self; _provider.action = @selector(providerChanged:);
     [v addSubview:_provider];
-    _keyPage = [NSButton buttonWithTitle:@"申請 TOKEN KEY" target:self action:@selector(openKeyPage:)];
+    _keyPage = [NSButton buttonWithTitle:N2L(@"申請 TOKEN KEY") target:self action:@selector(openKeyPage:)];
     _keyPage.frame = NSMakeRect(380, 336, 164, 32);
     [v addSubview:_keyPage];
 
     // 服務網址（Ollama、Azure OpenAI）
-    _endpointLabel = L(@"服務網址：", NSMakeRect(10, 304, 110, 20));
+    _endpointLabel = L(N2L(@"服務網址："), NSMakeRect(10, 304, 110, 20));
     [v addSubview:_endpointLabel];
     _endpoint = [[NSTextField alloc] initWithFrame:NSMakeRect(126, 300, 414, 24)];
     _endpoint.usesSingleLineMode = YES;
@@ -822,17 +823,17 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(keyEdited:) name:NSControlTextDidChangeNotification object:_key];
     [v addSubview:_key];
 
-    _modelLabel = L(@"模型清單：", NSMakeRect(10, 224, 110, 20));
+    _modelLabel = L(N2L(@"模型清單："), NSMakeRect(10, 224, 110, 20));
     [v addSubview:_modelLabel];
     _model = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(124, 219, 280, 26) pullsDown:NO];
     _model.target = self; _model.action = @selector(modelChanged:);
     [v addSubview:_model];
-    _refresh = [NSButton buttonWithTitle:@"重新取得模型清單" target:self action:@selector(refreshModels:)];
+    _refresh = [NSButton buttonWithTitle:N2L(@"重新取得模型清單") target:self action:@selector(refreshModels:)];
     _refresh.frame = NSMakeRect(404, 216, 144, 32);
     [v addSubview:_refresh];
 
     // 新服務：可手動輸入模型 ID（Azure 為部署名稱）
-    _modelTextLabel = L(@"模型 ID：", NSMakeRect(10, 184, 110, 20));
+    _modelTextLabel = L(N2L(@"模型 ID："), NSMakeRect(10, 184, 110, 20));
     [v addSubview:_modelTextLabel];
     _modelText = [[NSTextField alloc] initWithFrame:NSMakeRect(126, 180, 414, 24)];
     _modelText.usesSingleLineMode = YES;
@@ -845,7 +846,7 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
     _note.textColor = NSColor.secondaryLabelColor;
     [v addSubview:_note];
 
-    _test = [NSButton buttonWithTitle:@"測試連線" target:self action:@selector(test:)];
+    _test = [NSButton buttonWithTitle:N2L(@"測試連線") target:self action:@selector(test:)];
     _test.frame = NSMakeRect(120, 100, 120, 32);
     [v addSubview:_test];
     _spin = [[NSProgressIndicator alloc] initWithFrame:NSMakeRect(248, 108, 16, 16)];
@@ -856,10 +857,10 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
     _status.textColor = NSColor.secondaryLabelColor;
     [v addSubview:_status];
 
-    NSButton *cancel = [NSButton buttonWithTitle:@"取消" target:self action:@selector(close)];
+    NSButton *cancel = [NSButton buttonWithTitle:N2L(@"取消") target:self action:@selector(close)];
     cancel.frame = NSMakeRect(344, 12, 96, 32);
     cancel.keyEquivalent = @"\033";
-    NSButton *ok = [NSButton buttonWithTitle:@"確定" target:self action:@selector(save:)];
+    NSButton *ok = [NSButton buttonWithTitle:N2L(@"確定") target:self action:@selector(save:)];
     ok.frame = NSMakeRect(444, 12, 96, 32);
     ok.keyEquivalent = @"\r";
     [v addSubview:cancel]; [v addSubview:ok];
@@ -881,28 +882,28 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
     [_provider selectItemAtIndex:(NSInteger)pv];
     _key.stringValue = N2FromUTF8(_draft.activeKey());
     _key.enabled = needsKey && !_busy;
-    _key.placeholderString = needsKey ? @"" : @"本機 Ollama 不需要 API Key";
+    _key.placeholderString = needsKey ? @"" : N2L(@"本機 Ollama 不需要 API Key");
     _endpoint.hidden = _endpointLabel.hidden = !usesEndpoint;
-    _endpointLabel.stringValue = azure ? @"Azure Endpoint：" : @"Ollama 服務網址：";
-    _endpoint.placeholderString = azure ? @"https://<資源>.openai.azure.com" : @"http://127.0.0.1:11434";
+    _endpointLabel.stringValue = azure ? @"Azure Endpoint：" : N2L(@"Ollama 服務網址：");
+    _endpoint.placeholderString = azure ? N2L(@"https://<資源>.openai.azure.com") : @"http://127.0.0.1:11434";
     if (usesEndpoint && ![_endpoint.stringValue isEqualToString:N2FromUTF8(Endpoint(_draft))])
         _endpoint.stringValue = N2FromUTF8(Endpoint(_draft));
     _modelText.hidden = _modelTextLabel.hidden = !manual;
-    _modelTextLabel.stringValue = azure ? @"部署名稱：" : @"模型 ID：";
+    _modelTextLabel.stringValue = azure ? N2L(@"部署名稱：") : N2L(@"模型 ID：");
     if (manual && ![_modelText.stringValue isEqualToString:N2FromUTF8(_draft.activeModel())])
         _modelText.stringValue = N2FromUTF8(_draft.activeModel());
     _model.hidden = _modelLabel.hidden = _refresh.hidden = azure;
-    _keyPage.title = azure ? @"開啟 Azure" : ollama ? @"下載 Ollama" : @"申請 TOKEN KEY";
-    _note.stringValue = azure ? @"輸入 Azure 資源網址及部署名稱。請選用支援 v1 Chat Completions 文字輸出的部署。"
-                      : ollama ? @"網址留空使用 http://127.0.0.1:11434。請先啟動 Ollama 並安裝模型；只連到本機。"
-                      : manual ? @"可手動輸入模型 ID，或從清單選擇。測試連線會請模型生成一小段文字，可能使用 API 額度。"
+    _keyPage.title = azure ? N2L(@"開啟 Azure") : ollama ? N2L(@"下載 Ollama") : N2L(@"申請 TOKEN KEY");
+    _note.stringValue = azure ? N2L(@"輸入 Azure 資源網址及部署名稱。請選用支援 v1 Chat Completions 文字輸出的部署。")
+                      : ollama ? N2L(@"網址留空使用 http://127.0.0.1:11434。請先啟動 Ollama 並安裝模型；只連到本機。")
+                      : manual ? N2L(@"可手動輸入模型 ID，或從清單選擇。測試連線會請模型生成一小段文字，可能使用 API 額度。")
                       : @"";
     [_model removeAllItems];
     BOOL fixed = pv == xs::AiProvider::openRouter;
     if (fixed) {
-        [_model addItemWithTitle:@"openrouter/free（固定）"];
+        [_model addItemWithTitle:N2L(@"openrouter/free（固定）")];
     } else {
-        [_model addItemWithTitle:manual ? @"（從清單選擇）" : @"（請選擇模型）"];
+        [_model addItemWithTitle:manual ? N2L(@"（從清單選擇）") : N2L(@"（請選擇模型）")];
         for (auto &m : _draft.activeModels()) {
             NSString *title = m.label.empty() || m.label == m.id ? N2FromUTF8(m.id) : [NSString stringWithFormat:@"%@（%@）", N2FromUTF8(m.label), N2FromUTF8(m.id)];
             [_model addItemWithTitle:title];
@@ -979,7 +980,7 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
 
 - (BOOL)checkEndpoint {
     if (xs::aiValidEndpoint(_draft.provider, Endpoint(_draft))) return YES;
-    _status.stringValue = @"請輸入有效的 AI 服務網址。";
+    _status.stringValue = N2L(@"請輸入有效的 AI 服務網址。");
     _status.textColor = NSColor.systemRedColor;
     return NO;
 }
@@ -989,7 +990,7 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
     if (![self checkEndpoint]) return;
     xs::AiProvider provider = _draft.provider;
     std::string key = _draft.activeKey(), endpoint = Endpoint(_draft);
-    [self setBusy:YES status:@"正在取得模型清單…"];
+    [self setBusy:YES status:N2L(@"正在取得模型清單…")];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         std::vector<xs::AiModel> models;
         NSString *err = nil;
@@ -1007,7 +1008,7 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
                 // 已不存在的選擇清空（新服務保留手動輸入的模型 ID）；首次不自動選第一筆
                 if (!exists && !xs::aiIsNewProvider(provider)) self->_draft.activeModel().clear();
             }
-            [self setBusy:NO status:err ?: [NSString stringWithFormat:@"模型清單已更新（%lu 筆），請選擇模型後測試連線或按確定。", (unsigned long)models.size()]];
+            [self setBusy:NO status:err ?: [NSString stringWithFormat:N2L(@"模型清單已更新（%lu 筆），請選擇模型後測試連線或按確定。"), (unsigned long)models.size()]];
             if (err) self->_status.textColor = NSColor.systemRedColor;
         });
     });
@@ -1019,11 +1020,11 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
     xs::AiProvider provider = _draft.provider;
     std::string key = _draft.activeKey(), model = xs::aiSelectedModel(_draft), endpoint = Endpoint(_draft);
     if (provider != xs::AiProvider::openRouter && !xs::validAiModel(provider, model)) {
-        _status.stringValue = xs::aiIsNewProvider(provider) ? @"請選擇或輸入要測試的模型。" : @"請先取得所選服務的模型清單，並選擇要測試的模型。";
+        _status.stringValue = xs::aiIsNewProvider(provider) ? N2L(@"請選擇或輸入要測試的模型。") : N2L(@"請先取得所選服務的模型清單，並選擇要測試的模型。");
         _status.textColor = NSColor.systemRedColor;
         return;
     }
-    [self setBusy:YES status:provider == xs::AiProvider::openRouter ? @"正在驗證金鑰…" : @"正在以所選模型送出簡短測試（可能使用額度）…"];
+    [self setBusy:YES status:provider == xs::AiProvider::openRouter ? N2L(@"正在驗證金鑰…") : N2L(@"正在以所選模型送出簡短測試（可能使用額度）…")];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSString *err = nil;
         try {
@@ -1037,7 +1038,7 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
             }
         } catch (const std::exception &e) { err = ErrText(e); }
         dispatch_async(dispatch_get_main_queue(), ^{
-            [self setBusy:NO status:err ?: @"所選服務／模型連線測試成功。"];
+            [self setBusy:NO status:err ?: N2L(@"所選服務／模型連線測試成功。")];
             self->_status.textColor = err ? NSColor.systemRedColor : NSColor.systemGreenColor;
         });
     });
@@ -1046,7 +1047,7 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
 - (void)save:(id)sender {
     [self keyChanged:nil];
     if (xs::aiRequiresKey(_draft.provider) && !_draft.activeKey().empty() && !xs::validOrKey(_draft.activeKey())) {
-        _status.stringValue = @"請輸入有效的 API Key（不可包含空白或換行）。";
+        _status.stringValue = N2L(@"請輸入有效的 API Key（不可包含空白或換行）。");
         _status.textColor = NSColor.systemRedColor;
         return;
     }
@@ -1057,13 +1058,13 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
         probe.provider = pv;
         std::string ep = Endpoint(probe);
         if (!ep.empty() && !xs::aiValidEndpoint(pv, ep)) {
-            _status.stringValue = [NSString stringWithFormat:@"「%@」的服務網址格式不正確，請修正或清空。", N2FromUTF8(xs::aiProviderName(pv))];
+            _status.stringValue = [NSString stringWithFormat:N2L(@"「%@」的服務網址格式不正確，請修正或清空。"), N2FromUTF8(xs::aiProviderName(pv))];
             _status.textColor = NSColor.systemRedColor;
             return;
         }
     }
     if (xs::aiIsNewProvider(_draft.provider) && !_draft.activeModel().empty() && !xs::validAiModel(_draft.provider, _draft.activeModel())) {
-        _status.stringValue = @"模型 ID 格式不正確。";
+        _status.stringValue = N2L(@"模型 ID 格式不正確。");
         _status.textColor = NSColor.systemRedColor;
         return;
     }
@@ -1099,7 +1100,7 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
 - (instancetype)init {
     NSWindow *win = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 560, 380)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable backing:NSBackingStoreBuffered defer:YES];
-    win.title = @"人工智慧指令範本";
+    win.title = N2L(@"人工智慧指令範本");
     if ((self = [super initWithWindow:win])) { [self build]; [win center]; }
     return self;
 }
@@ -1109,14 +1110,14 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
     NSScrollView *sv = [[NSScrollView alloc] initWithFrame:NSMakeRect(16, 60, 400, 304)];
     sv.hasVerticalScroller = YES; sv.borderType = NSBezelBorder;
     _table = [[NSTableView alloc] initWithFrame:sv.bounds];
-    NSTableColumn *n = [[NSTableColumn alloc] initWithIdentifier:@"name"]; n.title = @"名稱"; n.width = 240;
-    NSTableColumn *o = [[NSTableColumn alloc] initWithIdentifier:@"output"]; o.title = @"預設結果處理"; o.width = 130;
+    NSTableColumn *n = [[NSTableColumn alloc] initWithIdentifier:@"name"]; n.title = N2L(@"名稱"); n.width = 240;
+    NSTableColumn *o = [[NSTableColumn alloc] initWithIdentifier:@"output"]; o.title = N2L(@"預設結果處理"); o.width = 130;
     [_table addTableColumn:n]; [_table addTableColumn:o];
     _table.dataSource = self; _table.delegate = self;
     _table.target = self; _table.doubleAction = @selector(edit:);
     sv.documentView = _table;
     [v addSubview:sv];
-    NSArray *buttons = @[@[@"新增…", @"add:"], @[@"編輯…", @"edit:"], @[@"刪除", @"remove:"], @[@"上移", @"up:"], @[@"下移", @"down:"]];
+    NSArray *buttons = @[@[N2L(@"新增…"), @"add:"], @[N2L(@"編輯…"), @"edit:"], @[N2L(@"刪除"), @"remove:"], @[N2L(@"上移"), @"up:"], @[N2L(@"下移"), @"down:"]];
     CGFloat y = 332;
     for (NSArray *b in buttons) {
         NSButton *btn = [NSButton buttonWithTitle:b[0] target:self action:NSSelectorFromString(b[1])];
@@ -1124,10 +1125,10 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
         [v addSubview:btn];
         y -= 38;
     }
-    NSButton *cancel = [NSButton buttonWithTitle:@"取消" target:self action:@selector(close)];
+    NSButton *cancel = [NSButton buttonWithTitle:N2L(@"取消") target:self action:@selector(close)];
     cancel.frame = NSMakeRect(344, 12, 96, 32);
     cancel.keyEquivalent = @"\033";
-    NSButton *save = [NSButton buttonWithTitle:@"儲存" target:self action:@selector(save:)];
+    NSButton *save = [NSButton buttonWithTitle:N2L(@"儲存") target:self action:@selector(save:)];
     save.frame = NSMakeRect(444, 12, 96, 32);
     [v addSubview:cancel]; [v addSubview:save];
 }
@@ -1141,22 +1142,22 @@ static NSTextField *L(NSString *s, NSRect r) { NSTextField *l = [NSTextField lab
 - (void)editTemplate:(NSInteger)index {
     xs::AiTemplate t = index >= 0 ? _draft[(size_t)index] : xs::AiTemplate{};
     NSView *box = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 440, 250)];
-    NSTextField *nl = [NSTextField labelWithString:@"名稱："]; nl.frame = NSMakeRect(0, 226, 80, 18);
+    NSTextField *nl = [NSTextField labelWithString:N2L(@"名稱：")]; nl.frame = NSMakeRect(0, 226, 80, 18);
     NSTextField *name = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 200, 440, 24)];
     name.stringValue = N2FromUTF8(t.name);
-    NSTextField *il = [NSTextField labelWithString:@"指令："]; il.frame = NSMakeRect(0, 176, 80, 18);
+    NSTextField *il = [NSTextField labelWithString:N2L(@"指令：")]; il.frame = NSMakeRect(0, 176, 80, 18);
     NSTextView *ins = nil;
     NSScrollView *is = TextArea(NSMakeRect(0, 40, 440, 134), &ins, YES);
     ins.string = N2FromUTF8(t.instruction);
-    NSTextField *ol = [NSTextField labelWithString:@"預設結果處理："]; ol.frame = NSMakeRect(0, 10, 110, 18);
+    NSTextField *ol = [NSTextField labelWithString:N2L(@"預設結果處理：")]; ol.frame = NSMakeRect(0, 10, 110, 18);
     NSPopUpButton *out = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(110, 4, 200, 26) pullsDown:NO];
     for (int i = 0; i < 4; i++) { [out addItemWithTitle:OutputName(kOutputs[i])]; if (kOutputs[i] == t.output) [out selectItemAtIndex:i]; }
     for (NSView *x in @[nl, name, il, is, ol, out]) [box addSubview:x];
     NSAlert *a = [NSAlert new];
-    a.messageText = index >= 0 ? @"編輯範本" : @"新增範本";
+    a.messageText = index >= 0 ? N2L(@"編輯範本") : N2L(@"新增範本");
     a.accessoryView = box;
-    [a addButtonWithTitle:@"確定"];
-    [a addButtonWithTitle:@"取消"];
+    [a addButtonWithTitle:N2L(@"確定")];
+    [a addButtonWithTitle:N2L(@"取消")];
     a.window.initialFirstResponder = name;
     [a beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) {
         if (r != NSAlertFirstButtonReturn) return;

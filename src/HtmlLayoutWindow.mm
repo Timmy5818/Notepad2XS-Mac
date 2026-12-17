@@ -221,26 +221,26 @@ static NSMutableSet *gLayoutWindows;
     CGFloat top = NSHeight(v.bounds);
     // 第一列：字型、字級、顏色、段落／標題、粗體、斜體、底線、對齊
     CGFloat y = top - 36, x = 12;
-    _font = [self popup:@[@"字型", @"PingFang TC", @"Helvetica Neue", @"Arial", @"Times New Roman", @"Menlo"]
+    _font = [self popup:@[N2L(@"字型"), @"PingFang TC", @"Helvetica Neue", @"Arial", @"Times New Roman", @"Menlo"]
                      at:NSMakeRect(x, y, 140, 26) action:@selector(fontChanged:)];
     x += 144;
-    _size = [self popup:@[@"字級", @"8 pt", @"10 pt", @"12 pt", @"14 pt", @"18 pt", @"24 pt", @"36 pt"]
+    _size = [self popup:@[N2L(@"字級"), @"8 pt", @"10 pt", @"12 pt", @"14 pt", @"18 pt", @"24 pt", @"36 pt"]
                      at:NSMakeRect(x, y, 90, 26) action:@selector(sizeChanged:)];
     x += 94;
-    _color = [self popup:@[@"文字顏色", @"黑色", @"灰色", @"紅色", @"藍色", @"綠色", @"紫色"]
+    _color = [self popup:@[N2L(@"文字顏色"), N2L(@"黑色"), N2L(@"灰色"), N2L(@"紅色"), N2L(@"藍色"), N2L(@"綠色"), N2L(@"紫色")]
                       at:NSMakeRect(x, y, 104, 26) action:@selector(colorChanged:)];
     x += 108;
-    _block = [self popup:@[@"段落樣式", @"段落", @"標題 1", @"標題 2", @"標題 3"]
+    _block = [self popup:@[N2L(@"段落樣式"), N2L(@"段落"), N2L(@"標題 1"), N2L(@"標題 2"), N2L(@"標題 3")]
                       at:NSMakeRect(x, y, 104, 26) action:@selector(blockChanged:)];
     x += 112;
-    NSArray *row1 = @[@[@"粗體", @"bold", @"bold:"], @[@"斜體", @"italic", @"italic:"], @[@"底線", @"underline", @"underline:"],
-                      @[@"靠左", @"text.alignleft", @"alignLeft:"], @[@"置中", @"text.aligncenter", @"alignCenter:"],
-                      @[@"靠右", @"text.alignright", @"alignRight:"], @[@"左右對齊", @"text.justify", @"alignJustify:"]];
+    NSArray *row1 = @[@[N2L(@"粗體"), @"bold", @"bold:"], @[N2L(@"斜體"), @"italic", @"italic:"], @[N2L(@"底線"), @"underline", @"underline:"],
+                      @[N2L(@"靠左"), @"text.alignleft", @"alignLeft:"], @[N2L(@"置中"), @"text.aligncenter", @"alignCenter:"],
+                      @[N2L(@"靠右"), @"text.alignright", @"alignRight:"], @[N2L(@"左右對齊"), @"text.justify", @"alignJustify:"]];
     for (NSArray *t in row1) { [self tool:t[0] symbol:t[1] at:NSMakeRect(x, y, 32, 26) action:NSSelectorFromString(t[2])]; x += 34; }
     // 第二列：縮排、清單、表格、列欄、貼上純文字
     y = top - 70; x = 12;
-    NSArray *row2 = @[@[@"增加縮排", @"increase.indent", @"indent:"], @[@"減少縮排", @"decrease.indent", @"outdent:"],
-                      @[@"項目清單", @"list.bullet", @"bulletList:"], @[@"編號清單", @"list.number", @"numberList:"]];
+    NSArray *row2 = @[@[N2L(@"增加縮排"), @"increase.indent", @"indent:"], @[N2L(@"減少縮排"), @"decrease.indent", @"outdent:"],
+                      @[N2L(@"項目清單"), @"list.bullet", @"bulletList:"], @[N2L(@"編號清單"), @"list.number", @"numberList:"]];
     for (NSArray *t in row2) { [self tool:t[0] symbol:t[1] at:NSMakeRect(x, y, 32, 26) action:NSSelectorFromString(t[2])]; x += 34; }
     x += 10;
     NSTextField *rl = [NSTextField labelWithString:N2L(@"列")];
@@ -252,12 +252,12 @@ static NSMutableSet *gLayoutWindows;
     _cols = [[NSTextField alloc] initWithFrame:NSMakeRect(x + 78, y + 2, 34, 22)];
     _cols.stringValue = @"3"; _cols.autoresizingMask = NSViewMinYMargin; [v addSubview:_cols]; [_tools addObject:_cols];
     x += 118;
-    [self tool:@"插入表格" symbol:nil at:NSMakeRect(x, y, 90, 26) action:@selector(insertTable:)]; x += 94;
-    [self tool:@"新增列" symbol:nil at:NSMakeRect(x, y, 70, 26) action:@selector(addRow:)]; x += 72;
-    [self tool:@"刪除列" symbol:nil at:NSMakeRect(x, y, 70, 26) action:@selector(deleteRow:)]; x += 72;
-    [self tool:@"新增欄" symbol:nil at:NSMakeRect(x, y, 70, 26) action:@selector(addColumn:)]; x += 72;
-    [self tool:@"刪除欄" symbol:nil at:NSMakeRect(x, y, 70, 26) action:@selector(deleteColumn:)]; x += 76;
-    [self tool:@"貼上純文字" symbol:nil at:NSMakeRect(x, y, 100, 26) action:@selector(pastePlain:)];
+    [self tool:N2L(@"插入表格") symbol:nil at:NSMakeRect(x, y, 90, 26) action:@selector(insertTable:)]; x += 94;
+    [self tool:N2L(@"新增列") symbol:nil at:NSMakeRect(x, y, 70, 26) action:@selector(addRow:)]; x += 72;
+    [self tool:N2L(@"刪除列") symbol:nil at:NSMakeRect(x, y, 70, 26) action:@selector(deleteRow:)]; x += 72;
+    [self tool:N2L(@"新增欄") symbol:nil at:NSMakeRect(x, y, 70, 26) action:@selector(addColumn:)]; x += 72;
+    [self tool:N2L(@"刪除欄") symbol:nil at:NSMakeRect(x, y, 70, 26) action:@selector(deleteColumn:)]; x += 76;
+    [self tool:N2L(@"貼上純文字") symbol:nil at:NSMakeRect(x, y, 100, 26) action:@selector(pastePlain:)];
 
     WKWebViewConfiguration *cfg = [WKWebViewConfiguration new];
     cfg.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore;   // 不留下 Cookie、快取
@@ -331,7 +331,7 @@ static NSString *RegionId(size_t i) { return [NSString stringWithFormat:@"n2xs-e
         self->_ready = YES;
         [self enableTools:!self->_readonly];
         self->_ok.enabled = YES;
-        self->_status.stringValue = N2L(self->_readonly ? @"文件唯讀，可以預覽及複製。" : @"先點選內容再排版。版面只顯示可編輯內容與行內樣式。");
+        self->_status.stringValue = N2L(self->_readonly ? N2L(@"文件唯讀，可以預覽及複製。") : N2L(@"先點選內容再排版。版面只顯示可編輯內容與行內樣式。"));
     }];
 }
 
@@ -367,12 +367,12 @@ static NSString *JSString(NSString *s) {
     [_web evaluateJavaScript:js completionHandler:^(id result, NSError *error) {
         NSString *code = [result isKindOfClass:NSString.class] ? result : (error ? @"failed" : @"");
         NSDictionary *messages = @{
-            @"noregion": @"請先在可編輯區塊中點選或選取文字。",
-            @"inline": @"這個區塊只支援行內文字樣式。",
-            @"failed": @"無法對目前的選取範圍執行此排版操作。",
-            @"nocell": @"請先點選表格裡的儲存格。",
-            @"shape": @"列欄操作只支援 40 列、20 欄以內的無合併表格。",
-            @"limit": @"表格最少保留一列一欄，最多 40 列、20 欄。",
+            @"noregion": N2L(@"請先在可編輯區塊中點選或選取文字。"),
+            @"inline": N2L(@"這個區塊只支援行內文字樣式。"),
+            @"failed": N2L(@"無法對目前的選取範圍執行此排版操作。"),
+            @"nocell": N2L(@"請先點選表格裡的儲存格。"),
+            @"shape": N2L(@"列欄操作只支援 40 列、20 欄以內的無合併表格。"),
+            @"limit": N2L(@"表格最少保留一列一欄，最多 40 列、20 欄。"),
         };
         if (code.length) [self warn:messages[code] ?: messages[@"failed"]];
     }];
@@ -415,7 +415,7 @@ static NSString *JSString(NSString *s) {
 
 - (void)insertTable:(id)sender {
     NSInteger rows = _rows.integerValue, cols = _cols.integerValue;
-    if (rows < 1 || cols < 1 || rows > 40 || cols > 20) { [self warn:@"表格最少保留一列一欄，最多 40 列、20 欄。"]; return; }
+    if (rows < 1 || cols < 1 || rows > 40 || cols > 20) { [self warn:N2L(@"表格最少保留一列一欄，最多 40 列、20 欄。")]; return; }
     [self run:[NSString stringWithFormat:@"n2insertTable(%@)", JSString(S(table((unsigned)rows, (unsigned)cols)))]];
 }
 - (void)addRow:(id)s { [self run:@"n2tableOp('addrow')"]; }
@@ -425,8 +425,8 @@ static NSString *JSString(NSString *s) {
 
 - (void)pastePlain:(id)sender {
     NSString *text = [NSPasteboard.generalPasteboard stringForType:NSPasteboardTypeString];
-    if (!text.length) { [self warn:@"剪貼簿沒有可貼上的文字。"]; return; }
-    if (text.length > limit) { [self warn:@"HTML 文件超過排版模式的大小上限。"]; return; }
+    if (!text.length) { [self warn:N2L(@"剪貼簿沒有可貼上的文字。")]; return; }
+    if (text.length > limit) { [self warn:N2L(@"HTML 文件超過排版模式的大小上限。")]; return; }
     [self run:[NSString stringWithFormat:@"n2paste(%@)", JSString(text)]];
 }
 
@@ -445,18 +445,18 @@ static NSString *JSString(NSString *s) {
     [_web evaluateJavaScript:@"n2capture()" completionHandler:^(id result, NSError *error) {
         self->_ok.enabled = YES;
         NSArray *arr = [result isKindOfClass:NSArray.class] ? result : nil;
-        if (!arr || arr.count != self->_layout.blocks.size()) { [self warn:@"排版結果含有不支援的 HTML。請修正後再確定。"]; return; }
+        if (!arr || arr.count != self->_layout.blocks.size()) { [self warn:N2L(@"排版結果含有不支援的 HTML。請修正後再確定。")]; return; }
         std::vector<std::wstring> edited;
         size_t total = 0;
         for (NSString *h in arr) {
             edited.push_back(W([h isKindOfClass:NSString.class] ? h : @""));
             total += edited.back().size();
         }
-        if (total > limit) { [self warn:@"HTML 文件超過排版模式的大小上限。"]; return; }
+        if (total > limit) { [self warn:N2L(@"HTML 文件超過排版模式的大小上限。")]; return; }
         if (edited == self->_baseline) { [self finish]; return; }   // 沒有修改：原始碼維持原樣
         std::wstring output;
         try { output = merge(self->_original, self->_layout, self->_baseline, edited); }
-        catch (...) { [self warn:@"排版結果含有不支援的 HTML。請修正後再確定。"]; return; }
+        catch (...) { [self warn:N2L(@"排版結果含有不支援的 HTML。請修正後再確定。")]; return; }
         NSData *utf8 = [S(output) dataUsingEncoding:NSUTF8StringEncoding];
         std::string bytes((const char *)utf8.bytes, utf8.length);
         if (bytes == self->_bytes) { [self finish]; return; }
@@ -464,7 +464,7 @@ static NSString *JSString(NSString *s) {
         NSData *now = ed.textAsUTF8;
         BOOL same = ed && now.length == self->_bytes.size() && memcmp(now.bytes, self->_bytes.data(), now.length) == 0;
         if (!same || [ed send:SCI_GETREADONLY] || ed.doc.isCryptoLocked) {
-            [self warn:@"主編輯區的文件或編碼已變更，請重新開啟排版模式。"];
+            [self warn:N2L(@"主編輯區的文件或編碼已變更，請重新開啟排版模式。")];
             return;
         }
         sptr_t anchor = [ed send:SCI_GETANCHOR], caret = [ed send:SCI_GETCURRENTPOS];
@@ -476,7 +476,7 @@ static NSString *JSString(NSString *s) {
         NSData *after = ed.textAsUTF8;
         if (after.length != bytes.size() || memcmp(after.bytes, bytes.data(), bytes.size()) != 0) {
             [ed send:SCI_UNDO];
-            [self warn:@"排版套用失敗，已保留原文。"];
+            [self warn:N2L(@"排版套用失敗，已保留原文。")];
             return;
         }
         sptr_t end = (sptr_t)bytes.size();

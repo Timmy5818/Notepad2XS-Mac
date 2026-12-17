@@ -1,3 +1,4 @@
+#import "Localization.h"
 #import "History.h"
 #import "Settings.h"
 #import "Document.h"
@@ -21,7 +22,7 @@ NSString *N2HistoryDirectory(NSURL *target) {
 
 static NSError *HErr(NSString *msg, NSString *detail) {
     return [NSError errorWithDomain:@"Notepad2XS.History" code:1 userInfo:@{
-        NSLocalizedDescriptionKey: msg, NSLocalizedRecoverySuggestionErrorKey: detail ?: @"版本歷史備份失敗時不會覆蓋原檔。"}];
+        NSLocalizedDescriptionKey: msg, NSLocalizedRecoverySuggestionErrorKey: detail ?: N2L(@"版本歷史備份失敗時不會覆蓋原檔。")}];
 }
 
 BOOL N2HistoryBackup(NSURL *target, NSError **error) {
@@ -32,7 +33,7 @@ BOOL N2HistoryBackup(NSURL *target, NSError **error) {
     NSString *folder = N2HistoryDirectory(target);
     NSError *e = nil;
     if (![fm createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions: @0700} error:&e]) {
-        if (error) *error = HErr(@"無法建立版本歷史資料夾，已停止儲存。", e.localizedDescription);
+        if (error) *error = HErr(N2L(@"無法建立版本歷史資料夾，已停止儲存。"), e.localizedDescription);
         return NO;
     }
     [target.path writeToFile:[folder stringByAppendingPathComponent:@"source.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -44,7 +45,7 @@ BOOL N2HistoryBackup(NSURL *target, NSError **error) {
     NSString *name = [NSString stringWithFormat:@"%@_%04u_%04x.n2xsrev", [f stringFromDate:NSDate.date], seq++ % 10000, arc4random_uniform(0x10000)];
     NSString *dest = [folder stringByAppendingPathComponent:name];
     if (![fm copyItemAtPath:target.path toPath:dest error:&e]) {
-        if (error) *error = HErr(@"版本歷史備份失敗，已停止儲存。", e.localizedDescription);
+        if (error) *error = HErr(N2L(@"版本歷史備份失敗，已停止儲存。"), e.localizedDescription);
         return NO;
     }
     return YES;
@@ -105,7 +106,7 @@ void N2HistoryPrune(NSURL *target) {
 - (instancetype)init {
     NSWindow *win = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 560, 380)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable backing:NSBackingStoreBuffered defer:YES];
-    win.title = @"版本歷史";
+    win.title = N2L(@"版本歷史");
     if ((self = [super initWithWindow:win])) {
         _fmt = [NSDateFormatter new];
         _fmt.dateFormat = @"yyyy/MM/dd HH:mm:ss";
@@ -118,15 +119,15 @@ void N2HistoryPrune(NSURL *target) {
         sv.hasVerticalScroller = YES; sv.borderType = NSBezelBorder;
         sv.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
         _table = [[NSTableView alloc] initWithFrame:sv.bounds];
-        NSTableColumn *t = [[NSTableColumn alloc] initWithIdentifier:@"date"]; t.title = @"備份時間"; t.width = 220;
-        NSTableColumn *s = [[NSTableColumn alloc] initWithIdentifier:@"size"]; s.title = @"大小"; s.width = 140;
+        NSTableColumn *t = [[NSTableColumn alloc] initWithIdentifier:@"date"]; t.title = N2L(@"備份時間"); t.width = 220;
+        NSTableColumn *s = [[NSTableColumn alloc] initWithIdentifier:@"size"]; s.title = N2L(@"大小"); s.width = 140;
         [_table addTableColumn:t]; [_table addTableColumn:s];
         _table.dataSource = self; _table.delegate = self;
         _table.target = self; _table.doubleAction = @selector(openCopy:);
         sv.documentView = _table;
         [v addSubview:sv];
-        NSArray *buttons = @[@[@"開啟複本", @"openCopy:"], @[@"還原至編輯區", @"restore:"], @[@"開啟備份資料夾", @"openFolder:"],
-                             @[@"重新整理", @"reload:"], @[@"設定…", @"settings:"]];
+        NSArray *buttons = @[@[N2L(@"開啟複本"), @"openCopy:"], @[N2L(@"還原至編輯區"), @"restore:"], @[N2L(@"開啟備份資料夾"), @"openFolder:"],
+                             @[N2L(@"重新整理"), @"reload:"], @[N2L(@"設定…"), @"settings:"]];
         CGFloat y = 300;
         for (NSArray *b in buttons) {
             NSButton *btn = [NSButton buttonWithTitle:b[0] target:self action:NSSelectorFromString(b[1])];
@@ -142,9 +143,9 @@ void N2HistoryPrune(NSURL *target) {
 
 - (void)reload:(id)sender {
     _list = _target ? N2HistoryList(_target) : @[];
-    if (!_target) _info.stringValue = @"這份文件還沒有存成檔案（或是壓縮檔內的文件），沒有版本歷史。";
-    else if (!N2Settings.historyEnabled) _info.stringValue = @"版本歷史目前未啟用；可在「設定… → 一般」開啟。以下是先前留下的備份。";
-    else _info.stringValue = [NSString stringWithFormat:@"%@：共 %lu 個備份（保留最新 %ld 版）", _target.lastPathComponent,
+    if (!_target) _info.stringValue = N2L(@"這份文件還沒有存成檔案（或是壓縮檔內的文件），沒有版本歷史。");
+    else if (!N2Settings.historyEnabled) _info.stringValue = N2L(@"版本歷史目前未啟用；可在「設定… → 一般」開啟。以下是先前留下的備份。");
+    else _info.stringValue = [NSString stringWithFormat:N2L(@"%@：共 %lu 個備份（保留最新 %ld 版）"), _target.lastPathComponent,
                               (unsigned long)_list.count, (long)N2Settings.historyKeep];
     [_table reloadData];
 }
@@ -185,9 +186,9 @@ void N2HistoryPrune(NSURL *target) {
     };
     if (!doc.isDocumentEdited) { go(); return; }
     NSAlert *a = [NSAlert new];
-    a.messageText = @"目前文件有未儲存的修改，要捨棄並還原這個版本嗎？";
-    [a addButtonWithTitle:@"還原"];
-    [a addButtonWithTitle:@"取消"];
+    a.messageText = N2L(@"目前文件有未儲存的修改，要捨棄並還原這個版本嗎？");
+    [a addButtonWithTitle:N2L(@"還原")];
+    [a addButtonWithTitle:N2L(@"取消")];
     [a beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) { if (r == NSAlertFirstButtonReturn) go(); }];
 }
 

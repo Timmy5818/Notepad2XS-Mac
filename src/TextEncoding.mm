@@ -1,3 +1,4 @@
+#import "Localization.h"
 #import "TextEncoding.h"
 #include "Scintilla.h"
 #include <iconv.h>
@@ -253,10 +254,10 @@ NSData *N2EncodeFromUTF8(const char *utf8, size_t length, N2Encoding enc, NSErro
     }
     if (!body) {
         if (error) {
-            NSString *msg = [NSString stringWithFormat:@"文件中有字元無法用「%@」編碼儲存。", N2EncodingDisplayName(enc)];
+            NSString *msg = [NSString stringWithFormat:N2L(@"文件中有字元無法用「%@」編碼儲存。"), N2EncodingDisplayName(enc)];
             *error = [NSError errorWithDomain:@"Notepad2XS" code:1 userInfo:@{
                 NSLocalizedDescriptionKey: msg,
-                NSLocalizedRecoverySuggestionErrorKey: @"請從「檔案 → 編碼」改成 UTF-8 再儲存。"
+                NSLocalizedRecoverySuggestionErrorKey: N2L(@"請從「檔案 → 編碼」改成 UTF-8 再儲存。")
             }];
         }
         return nil;

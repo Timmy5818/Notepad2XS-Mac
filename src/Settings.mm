@@ -1,4 +1,5 @@
 #import "Settings.h"
+#import "EditorExtras.h"
 #include "Scintilla.h"
 
 NSString *const N2SettingsChangedNotification = @"N2SettingsChangedNotification";
@@ -57,6 +58,7 @@ static NSUserDefaults *UD(void) { return NSUserDefaults.standardUserDefaults; }
 @end
 
 static N2SettingsObserver *gObserver;
+static NSArray<NSString *> *gAllKeys;
 
 static BOOL B(NSString *k) { return [UD() boolForKey:k]; }
 static void SetB(NSString *k, BOOL v) { [UD() setBool:v forKey:k]; }
@@ -96,9 +98,38 @@ static void SetB(NSString *k, BOOL v) { [UD() setBool:v forKey:k]; }
         N2KeyAutoPairBrackets: @NO,
         N2KeyAutoPairQuotes: @NO,
         N2KeyRestoreSession: @YES,
+        N2KeyHighlightMode: @(N2HighlightSelection),
+        N2KeyEvalMode: @(N2EvalSelection),
+        N2KeyChangeNotify: @(N2ChangeNotifyAsk),
+        N2KeyTitleMode: @(N2TitleName),
+        N2KeyEscAction: @(N2EscNone),
+        N2KeyAutoCloseTags: @NO,
+        N2KeySaveOnFocusLoss: @NO,
+        N2KeyRightClickCaret: @NO,
+        N2KeySyntaxStyles: @{},
+        N2KeySyntaxExtensions: @{},
+        N2KeyUseSecondStyle: @NO,
+        N2KeyFontName2: @"Courier New",
+        N2KeyFontSize2: @13.0,
+        N2KeyWrapMode: @0,
+        N2KeyWrapIndent: @0,
+        N2KeyWrapMarkBefore: @2,
+        N2KeyWrapMarkAfter: @0,
+        N2KeyMathBase: @0,
+        N2KeySaveBeforeTools: @(N2SaveToolsOff),
+        N2KeyEditWholeDocument: @YES,
+        N2KeyFastWordNavigation: @NO,
+        N2KeyWheelMode: @(N2WheelNormal),
+        N2KeyLanguageIndicator: @(N2IndicatorOff),
+        N2KeyStickyWindow: @NO,
+        N2KeyMinimizeToMenuBar: @NO,
+        N2KeyRememberRecent: @YES,
+        N2KeyRememberFind: @NO,
+        N2KeySaveSettingsMode: @(N2SaveSettingsAll),
         N2KeyUILanguage: @"zh-Hant",   // 與 Windows 版相同，預設繁體中文；空字串＝跟隨系統
     };
     [UD() registerDefaults:defaults];
+    gAllKeys = defaults.allKeys;
     if (!gObserver) {
         gObserver = [N2SettingsObserver new];
         for (NSString *key in defaults)
@@ -106,23 +137,29 @@ static void SetB(NSString *k, BOOL v) { [UD() setBool:v forKey:k]; }
     }
 }
 
++ (NSArray<NSString *> *)allKeys { return gAllKeys; }
+
+// 第二組預設配置有自己的字型與大小：字型選單、偏好設定都作用在目前使用的那一組
+static NSString *FontNameKey(void) { return B(N2KeyUseSecondStyle) ? N2KeyFontName2 : N2KeyFontName; }
+static NSString *FontSizeKey(void) { return B(N2KeyUseSecondStyle) ? N2KeyFontSize2 : N2KeyFontSize; }
+
 + (NSString *)fontName {
-    NSString *n = [UD() stringForKey:N2KeyFontName];
+    NSString *n = [UD() stringForKey:FontNameKey()];
     return n.length ? n : @"Menlo";
 }
-+ (void)setFontName:(NSString *)v { [UD() setObject:v forKey:N2KeyFontName]; }
++ (void)setFontName:(NSString *)v { [UD() setObject:v forKey:FontNameKey()]; }
 
 + (CGFloat)fontSize {
-    double s = [UD() doubleForKey:N2KeyFontSize];
+    double s = [UD() doubleForKey:FontSizeKey()];
     return (s >= 4 && s <= 200) ? s : 13.0;
 }
 // 讀取時只接受 4～200 pt；寫入時也限制在同一範圍，避免存了 288 卻默默顯示成 13
 static CGFloat ClampFontSize(CGFloat v) { return MIN(MAX(v, 4.0), 200.0); }
-+ (void)setFontSize:(CGFloat)v { [UD() setDouble:ClampFontSize(v) forKey:N2KeyFontSize]; }
++ (void)setFontSize:(CGFloat)v { [UD() setDouble:ClampFontSize(v) forKey:FontSizeKey()]; }
 
 + (void)setFontName:(NSString *)name size:(CGFloat)size {
-    [UD() setObject:name forKey:N2KeyFontName];
-    [UD() setDouble:ClampFontSize(size) forKey:N2KeyFontSize];
+    [UD() setObject:name forKey:FontNameKey()];
+    [UD() setDouble:ClampFontSize(size) forKey:FontSizeKey()];
 }
 
 + (NSFont *)editorFont {

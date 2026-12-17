@@ -117,12 +117,12 @@ static NSError *ImageError(NSString *msg, const std::string &detail) {
 }
 
 - (BOOL)readImage:(NSData *)data format:(xs::image::Format)format error:(NSError **)outError {
-    if (data.length > 512ull * 1024 * 1024) { if (outError) *outError = ImageError(@"圖片檔案超過 512 MiB。", ""); return NO; }
+    if (data.length > 512ull * 1024 * 1024) { if (outError) *outError = ImageError(N2L(@"圖片檔案超過 512 MiB。"), ""); return NO; }
     std::vector<uint8_t> v((const uint8_t *)data.bytes, (const uint8_t *)data.bytes + data.length);
     xs::image::Payload p;
     std::string err;
-    if (!xs::image::extract(format, v, p, err)) { if (outError) *outError = ImageError(@"無法讀取圖片內嵌文字。", err); return NO; }
-    if (p.mode == xs::image::Mode::Text && !xs::jpeg::validUtf8(p.bytes)) { if (outError) *outError = ImageError(@"圖片內嵌文字不是有效的 UTF-8。", ""); return NO; }
+    if (!xs::image::extract(format, v, p, err)) { if (outError) *outError = ImageError(N2L(@"無法讀取圖片內嵌文字。"), err); return NO; }
+    if (p.mode == xs::image::Mode::Text && !xs::jpeg::validUtf8(p.bytes)) { if (outError) *outError = ImageError(N2L(@"圖片內嵌文字不是有效的 UTF-8。"), ""); return NO; }
     _imageOriginal = data;
     // TXT 模式是權威標記：即使文字以 X60 開頭也不會跳出密碼視窗；普通圖片開啟空白編輯區
     [self applyLoadedText:[NSData dataWithBytes:p.bytes.data() length:p.bytes.size()] encoding:N2EncodingUTF8
@@ -195,28 +195,28 @@ static NSError *ImageError(NSString *msg, const std::string &detail) {
         NSString *ext = format == xs::image::Format::Png ? @"png" : format == xs::image::Format::Webp ? @"webp" : @"jpg";
         base = [NSData dataWithContentsOfFile:[NSBundle.mainBundle pathForResource:name ofType:ext]];
     }
-    if (!base) { if (outError) *outError = ImageError(@"找不到圖片底圖。", ""); return nil; }
+    if (!base) { if (outError) *outError = ImageError(N2L(@"找不到圖片底圖。"), ""); return nil; }
     xs::image::Mode mode = xs::image::Mode::Text;
     std::string bytes((const char *)utf8.bytes, utf8.length);
     if (_pendingSaveData) {   // 加密後的密文
         bytes.assign((const char *)_pendingSaveData.bytes, _pendingSaveData.length);
         mode = N2CryptoDetect(bytes.data(), bytes.size()) == N2CryptoEXES ? xs::image::Mode::Exes : xs::image::Mode::Aes;
     }
-    if (bytes.size() > 128ull * 1024 * 1024) { if (outError) *outError = ImageError(@"圖片內嵌文字或密文超過 128 MiB 上限。", ""); return nil; }
+    if (bytes.size() > 128ull * 1024 * 1024) { if (outError) *outError = ImageError(N2L(@"圖片內嵌文字或密文超過 128 MiB 上限。"), ""); return nil; }
     // 只有 JPG 需要文件識別碼（串起分段的 COM）
     std::array<uint8_t, 16> docId{};
     if (format == xs::image::Format::Jpeg && SecRandomCopyBytes(kSecRandomDefault, docId.size(), docId.data()) != errSecSuccess) {
-        if (outError) *outError = ImageError(@"無法產生 JPEG 文件識別碼。", "");
+        if (outError) *outError = ImageError(N2L(@"無法產生 JPEG 文件識別碼。"), "");
         return nil;
     }
     std::vector<uint8_t> original((const uint8_t *)base.bytes, (const uint8_t *)base.bytes + base.length), result;
     std::string err;
-    if (!xs::image::replace(format, original, mode, bytes, docId, result, err)) { if (outError) *outError = ImageError(@"無法寫入圖片內嵌文字。", err); return nil; }
-    if (result.size() > 512ull * 1024 * 1024) { if (outError) *outError = ImageError(@"加入文字後圖片超過 512 MiB 安全上限。", ""); return nil; }
+    if (!xs::image::replace(format, original, mode, bytes, docId, result, err)) { if (outError) *outError = ImageError(N2L(@"無法寫入圖片內嵌文字。"), err); return nil; }
+    if (result.size() > 512ull * 1024 * 1024) { if (outError) *outError = ImageError(N2L(@"加入文字後圖片超過 512 MiB 安全上限。"), ""); return nil; }
     // 寫入前再讀回一次，確認圖片結構與內嵌資料完整
     xs::image::Payload verify;
     if (!xs::image::extract(format, result, verify, err) || !verify.found || verify.mode != mode || verify.bytes != bytes) {
-        if (outError) *outError = ImageError(@"圖片內嵌資料寫入後完整性驗證失敗。", err);
+        if (outError) *outError = ImageError(N2L(@"圖片內嵌資料寫入後完整性驗證失敗。"), err);
         return nil;
     }
     return [NSData dataWithBytes:result.data() length:result.size()];
@@ -229,8 +229,8 @@ static NSError *ImageError(NSString *msg, const std::string &detail) {
     // 圖片：內嵌文字固定以 UTF-8 寫在圖片區塊，整個檔案不能當成文字解碼（存回去會毀掉圖片）
     if (IsImage(self.fileURL)) {
         if (error) *error = [NSError errorWithDomain:@"Notepad2XS" code:3 userInfo:@{
-            NSLocalizedDescriptionKey: @"圖片文件不能用其他編碼重新載入。",
-            NSLocalizedRecoverySuggestionErrorKey: @"圖片內嵌文字固定使用 UTF-8。"}];
+            NSLocalizedDescriptionKey: N2L(@"圖片文件不能用其他編碼重新載入。"),
+            NSLocalizedRecoverySuggestionErrorKey: N2L(@"圖片內嵌文字固定使用 UTF-8。")}];
         return NO;
     }
     NSData *raw = [NSData dataWithContentsOfURL:self.fileURL options:0 error:error];
@@ -240,7 +240,7 @@ static NSError *ImageError(NSString *msg, const std::string &detail) {
     NSData *utf8 = N2DecodeToUTF8(raw, &enc, autodetect);
     if (!utf8) {
         if (error) *error = [NSError errorWithDomain:@"Notepad2XS" code:2 userInfo:@{
-            NSLocalizedDescriptionKey: [NSString stringWithFormat:@"無法用「%@」解讀這個檔案。", N2EncodingDisplayName(encoding)]
+            NSLocalizedDescriptionKey: [NSString stringWithFormat:N2L(@"無法用「%@」解讀這個檔案。"), N2EncodingDisplayName(encoding)]
         }];
         return NO;
     }
@@ -313,15 +313,15 @@ static N2CryptoAlgorithm ForcedAlgorithm(NSURL *url) {
                 completion:(void (^)(NSData *cipher, NSError *error))completion {
     std::string text = [self currentUTF8];
     NSWindow *w = self.editor.window;
-    NSString *title = [NSString stringWithFormat:@"%@ 加密後儲存", N2CryptoName(alg)];
+    NSString *title = [NSString stringWithFormat:N2L(@"%@ 加密後儲存"), N2CryptoName(alg)];
     N2RunCryptoJob(w, title, ^std::string {
         std::string pw = cred.secret;
         std::string out = alg == N2CryptoEXES ? xs::exesEncrypt(text, pw) : xs::aesEncrypt(text, pw);
         std::fill(pw.begin(), pw.end(), '\0');
         return out;
     }, ^(BOOL ok, const std::string &result, NSString *err) {
-        if (!ok) completion(nil, CryptoError(@"加密失敗，沒有儲存檔案。",
-                                             @"文字可能超過 64 MiB，或含有無效的字元。不會改用明文儲存。"));
+        if (!ok) completion(nil, CryptoError(N2L(@"加密失敗，沒有儲存檔案。"),
+                                             N2L(@"文字可能超過 64 MiB，或含有無效的字元。不會改用明文儲存。")));
         else completion([NSData dataWithBytes:result.data() length:result.size()], nil);
     });
 }
@@ -353,16 +353,16 @@ static N2CryptoAlgorithm ForcedAlgorithm(NSURL *url) {
 
     switch (_cryptoState) {
         case N2CryptoLockedExternal:
-            completion(nil, CryptoError(@"這是尚未解密的密文，不能儲存。",
-                                        @"請先用「工具 → 加解密」輸入正確密碼解密。"));
+            completion(nil, CryptoError(N2L(@"這是尚未解密的密文，不能儲存。"),
+                                        N2L(@"請先用「工具 → 加解密」輸入正確密碼解密。")));
             return;
         case N2CryptoLockedNewCipher:
             if (forced != N2CryptoNone && forced != _cryptoAlgorithm) {
-                completion(nil, CryptoError([NSString stringWithFormat:@"目前的密文是 %@ 格式，和副檔名不符。", N2CryptoName(_cryptoAlgorithm)],
-                                            @".x60 必須是 EXES 密文，.u2f 必須是 AES 密文。"));
+                completion(nil, CryptoError([NSString stringWithFormat:N2L(@"目前的密文是 %@ 格式，和副檔名不符。"), N2CryptoName(_cryptoAlgorithm)],
+                                            N2L(@".x60 必須是 EXES 密文，.u2f 必須是 AES 密文。")));
                 return;
             }
-            if (textAlg != _cryptoAlgorithm) { completion(nil, CryptoError(@"密文內容和記錄的格式不符，已取消儲存。", nil)); return; }
+            if (textAlg != _cryptoAlgorithm) { completion(nil, CryptoError(N2L(@"密文內容和記錄的格式不符，已取消儲存。"), nil)); return; }
             completion(raw, nil);   // 原樣保存密文，不再加密一次
             return;
         case N2CryptoDecryptedAuto:
@@ -376,11 +376,11 @@ static N2CryptoAlgorithm ForcedAlgorithm(NSURL *url) {
                 return;
             }
             NSAlert *a = [NSAlert new];
-            a.messageText = [NSString stringWithFormat:@"這份文件是手動 %@ 解密的，要怎麼儲存？", N2CryptoName(_cryptoAlgorithm)];
-            a.informativeText = @"「加密後保存」會使用解密時的密碼重新加密。";
-            [a addButtonWithTitle:@"加密後保存"];
-            [a addButtonWithTitle:@"不加密保存"];
-            [a addButtonWithTitle:@"取消"];
+            a.messageText = [NSString stringWithFormat:N2L(@"這份文件是手動 %@ 解密的，要怎麼儲存？"), N2CryptoName(_cryptoAlgorithm)];
+            a.informativeText = N2L(@"「加密後保存」會使用解密時的密碼重新加密。");
+            [a addButtonWithTitle:N2L(@"加密後保存")];
+            [a addButtonWithTitle:N2L(@"不加密保存")];
+            [a addButtonWithTitle:N2L(@"取消")];
             [a beginSheetModalForWindow:self.editor.window completionHandler:^(NSModalResponse r) {
                 if (r == NSAlertFirstButtonReturn) [self encryptCurrentWith:self.cryptoAlgorithm credential:self.credential completion:completion];
                 else if (r == NSAlertSecondButtonReturn) completion(nil, nil);
@@ -393,8 +393,8 @@ static N2CryptoAlgorithm ForcedAlgorithm(NSURL *url) {
             if (forced == N2CryptoNone) { completion(nil, nil); return; }
             if (textAlg == forced) { completion(raw, nil); return; }   // 已經是同格式密文，不重複加密
             if (textAlg != N2CryptoNone) {
-                completion(nil, CryptoError([NSString stringWithFormat:@"文件內容是 %@ 密文，不能存成這個副檔名。", N2CryptoName(textAlg)],
-                                            @"請先解密，再另存新檔。"));
+                completion(nil, CryptoError([NSString stringWithFormat:N2L(@"文件內容是 %@ 密文，不能存成這個副檔名。"), N2CryptoName(textAlg)],
+                                            N2L(@"請先解密，再另存新檔。")));
                 return;
             }
             [self askAndEncrypt:forced persist:persist completion:completion];

@@ -100,6 +100,12 @@ int main() {
         CHECK([J(N2ToggleLineComment(L(@"  // a\n\n  //   b"), @"//")) isEqualToString:@"  a\n\n    b"], "移除行註解");
         CHECK([J(N2SplitLines(@"a\r\nb\rc\nd")) isEqualToString:@"a\nb\nc\nd"], "拆行（CRLF／CR／LF 混合）");
 
+        N2SortOptions column = {};
+        NSArray *rows = L(@"b 2 x\na 10 y\nc 2 z");
+        CHECK([J(N2SortLinesByKeys(rows, L(@"2\n10\n2"), column)) isEqualToString:@"a 10 y\nb 2 x\nc 2 z"], "直欄排序（相同時維持原順序）");
+        column.logical = column.mergeDuplicates = YES;
+        CHECK([J(N2SortLinesByKeys(rows, L(@"2\n10\n2"), column)) isEqualToString:@"b 2 x\na 10 y"], "直欄合併＋數值邏輯");
+
         printf("\n%s（失敗 %d 項）\n", fails ? "有測試失敗" : "全部通過", fails);
     }
     return fails ? 1 : 0;

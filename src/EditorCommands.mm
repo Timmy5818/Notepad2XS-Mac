@@ -1,4 +1,5 @@
 // 編輯視窗的文字處理指令：大小寫、空白整理、排序、修改行、註解、行操作、編碼與解碼、插入
+#import "Localization.h"
 #import "EditorWindowController.h"
 #import "Document.h"
 #import "Settings.h"
@@ -43,7 +44,7 @@ static bool ToUTF8(NSString *s, std::string &out) {
 // 矩形或多重選取不支援時提示並回傳 NO
 - (BOOL)requireSimpleSelection {
     if ([self send:SCI_SELECTIONISRECTANGLE] || [self send:SCI_GETSELECTIONS] > 1) {
-        [self showMessage:@"這個功能不支援矩形選取或多重選取。" info:@"請改用一般選取後再試一次。"];
+        [self showMessage:N2L(@"這個功能不支援矩形選取或多重選取。") info:N2L(@"請改用一般選取後再試一次。")];
         return NO;
     }
     return YES;
@@ -95,11 +96,11 @@ static bool ToUTF8(NSString *s, std::string &out) {
     [self lineBlock:scope start:&a end:&b hadSelection:&had];
     std::string old = [self rangeText:a to:b];
     NSString *text = [[NSString alloc] initWithBytes:old.data() length:old.size() encoding:NSUTF8StringEncoding];
-    if (!text) { [self showMessage:@"選取範圍含有無效的文字。" info:nil]; return; }
+    if (!text) { [self showMessage:N2L(@"選取範圍含有無效的文字。") info:nil]; return; }
     NSArray *lines = f(N2SplitLines(text));
     NSString *joined = [lines componentsJoinedByString:self.eolString];
     std::string out;
-    if (!ToUTF8(joined, out)) { [self showMessage:@"轉換結果含有無法表示的字元，已取消。" info:nil]; return; }
+    if (!ToUTF8(joined, out)) { [self showMessage:N2L(@"轉換結果含有無法表示的字元，已取消。") info:nil]; return; }
     [self replaceFrom:a to:b with:out select:had];
 }
 
@@ -108,17 +109,17 @@ static bool ToUTF8(NSString *s, std::string &out) {
     if (![self requireSimpleSelection]) return;
     sptr_t a = [self send:SCI_GETSELECTIONSTART], b = [self send:SCI_GETSELECTIONEND];
     if (a == b) {
-        if (!wholeDoc) { [self showMessage:@"請先選取要轉換的文字。" info:nil]; return; }
+        if (!wholeDoc) { [self showMessage:N2L(@"請先選取要轉換的文字。") info:nil]; return; }
         a = 0; b = [self send:SCI_GETLENGTH];
     }
     std::string old = [self rangeText:a to:b];
     NSString *text = [[NSString alloc] initWithBytes:old.data() length:old.size() encoding:NSUTF8StringEncoding];
-    if (!text) { [self showMessage:@"選取範圍含有無效的文字。" info:nil]; return; }
+    if (!text) { [self showMessage:N2L(@"選取範圍含有無效的文字。") info:nil]; return; }
     NSString *err = nil;
     NSString *result = f(text, &err);
     if (!result) { if (err) [self showMessage:err info:nil]; else NSBeep(); return; }
     std::string out;
-    if (!ToUTF8(result, out)) { [self showMessage:@"轉換結果含有無法表示的字元（例如落單的 UTF-16 代理字元），已取消。" info:nil]; return; }
+    if (!ToUTF8(result, out)) { [self showMessage:N2L(@"轉換結果含有無法表示的字元（例如落單的 UTF-16 代理字元），已取消。") info:nil]; return; }
     [self replaceFrom:a to:b with:out select:YES];
 }
 
@@ -158,8 +159,8 @@ static BOOL IsUnicodeEncoding(N2Encoding e) {
     if (a == b) { a = 0; b = [self send:SCI_GETLENGTH]; }
     std::string bytes;
     if (![self docBytes:[self rangeText:a to:b] out:bytes]) {
-        [self showMessage:[NSString stringWithFormat:@"選取範圍有字元無法用「%@」表示。", N2EncodingDisplayName(self.docEncoding)]
-                     info:@"請先把文件編碼改成 UTF-8。"];
+        [self showMessage:[NSString stringWithFormat:N2L(@"選取範圍有字元無法用「%@」表示。"), N2EncodingDisplayName(self.docEncoding)]
+                     info:N2L(@"請先把文件編碼改成 UTF-8。")];
         return;
     }
     [self replaceFrom:a to:b with:f(bytes) select:YES];
@@ -172,17 +173,17 @@ static BOOL IsUnicodeEncoding(N2Encoding e) {
     std::string input, bytes, utf8;
     // 先轉成文件編碼的位元組再解碼：URL／QP 選取範圍中沒被編碼的非 ASCII 字元，才會和 %XX 解出的位元組用同一種編碼
     if (![self docBytes:[self rangeText:a to:b] out:input]) {
-        [self showMessage:[NSString stringWithFormat:@"選取範圍有字元無法用「%@」表示。", N2EncodingDisplayName(self.docEncoding)]
-                     info:@"請先把文件編碼改成 UTF-8。"];
+        [self showMessage:[NSString stringWithFormat:N2L(@"選取範圍有字元無法用「%@」表示。"), N2EncodingDisplayName(self.docEncoding)]
+                     info:N2L(@"請先把文件編碼改成 UTF-8。")];
         return;
     }
     if (!f(input, bytes)) {
-        [self showMessage:[NSString stringWithFormat:@"不是有效的 %@ 資料。", name] info:@"請確認選取範圍只包含編碼後的內容。"];
+        [self showMessage:[NSString stringWithFormat:N2L(@"不是有效的 %@ 資料。"), name] info:N2L(@"請確認選取範圍只包含編碼後的內容。")];
         return;
     }
     if (![self utf8FromDocBytes:bytes out:utf8]) {
-        [self showMessage:@"解碼結果不是有效的文字。"
-                     info:[NSString stringWithFormat:@"可能是二進位資料，或原本不是用「%@」編碼。", N2EncodingDisplayName(self.docEncoding)]];
+        [self showMessage:N2L(@"解碼結果不是有效的文字。")
+                     info:[NSString stringWithFormat:N2L(@"可能是二進位資料，或原本不是用「%@」編碼。"), N2EncodingDisplayName(self.docEncoding)]];
         return;
     }
     [self replaceFrom:a to:b with:utf8 select:YES];
@@ -223,18 +224,18 @@ static BOOL IsUnicodeEncoding(N2Encoding e) {
         BOOL big = (e == N2EncodingUTF16LE);
         [self transformSelection:YES with:^NSString *(NSString *text, NSString **err) {
             std::u16string u;
-            if (!n2::HexDecodeUTF16(text.UTF8String, big, u)) { *err = @"不是有效的十六進位資料（UTF-16 文件每個字需要 4 位）。"; return nil; }
+            if (!n2::HexDecodeUTF16(text.UTF8String, big, u)) { *err = N2L(@"不是有效的十六進位資料（UTF-16 文件每個字需要 4 位）。"); return nil; }
             return [[NSString alloc] initWithCharacters:(const unichar *)u.data() length:u.size()];
         }];
         return;
     }
-    [self decodeWith:^BOOL(const std::string &t, std::string &o) { return n2::HexDecode(t, o); } name:@"十六進位"];
+    [self decodeWith:^BOOL(const std::string &t, std::string &o) { return n2::HexDecode(t, o); } name:N2L(@"十六進位")];
 }
 
 - (IBAction)charToCHex:(id)sender {
     [self transformSelection:NO with:^NSString *(NSString *t, NSString **err) {
         NSString *r = N2CharToCHex(t);
-        if (!r) *err = @"請只選取一個字元。";
+        if (!r) *err = N2L(@"請只選取一個字元。");
         return r;
     }];
 }
@@ -242,7 +243,7 @@ static BOOL IsUnicodeEncoding(N2Encoding e) {
 - (IBAction)cHexToChar:(id)sender {
     [self transformSelection:NO with:^NSString *(NSString *t, NSString **err) {
         NSString *r = N2CHexToChar(t);
-        if (!r) *err = @"請選取 \\xNN、\\uNNNN 或 0xNN 格式的十六進位碼。";
+        if (!r) *err = N2L(@"請選取 \\xNN、\\uNNNN 或 0xNN 格式的十六進位碼。");
         return r;
     }];
 }
@@ -354,7 +355,7 @@ static BOOL IsUnicodeEncoding(N2Encoding e) {
     NSInteger last = [ud integerForKey:@"WrapToColumn"] ?: 80;
     NSTextField *field = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 120, 24)];
     field.stringValue = [NSString stringWithFormat:@"%ld", (long)last];
-    [self runForm:@"依欄寬換行" info:@"輸入每行最多幾個字元寬（全形字算 2）。" accessory:field first:field ok:^{
+    [self runForm:N2L(@"依欄寬換行") info:N2L(@"輸入每行最多幾個字元寬（全形字算 2）。") accessory:field first:field ok:^{
         NSInteger col = field.integerValue;
         if (col < 1 || col > 10000) { NSBeep(); return; }
         [ud setInteger:col forKey:@"WrapToColumn"];
@@ -369,8 +370,8 @@ static BOOL IsUnicodeEncoding(N2Encoding e) {
     a.messageText = title;
     if (info) a.informativeText = info;
     a.accessoryView = view;
-    [a addButtonWithTitle:@"確定"];
-    [a addButtonWithTitle:@"取消"];
+    [a addButtonWithTitle:N2L(@"確定")];
+    [a addButtonWithTitle:N2L(@"取消")];
     if (first) a.window.initialFirstResponder = first;
     [a beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) {
         if (r == NSAlertFirstButtonReturn) ok();
@@ -392,29 +393,36 @@ static NSTextField *Field(NSRect r, NSString *value) {
 - (IBAction)sortLines:(id)sender {
     NSUserDefaults *ud = NSUserDefaults.standardUserDefaults;
     NSDictionary *saved = [ud dictionaryForKey:@"SortOptions"] ?: @{};
-    NSView *v = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 300, 232)];
-    NSArray *orders = @[@"遞增排序", @"遞減排序", @"隨機排列", @"保留行順序", @"反轉行順序"];
+    NSView *v = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 300, 260)];
+    // 直欄選取：可以只比較框選的那一欄（預設），或比較整行
+    const BOOL rectangular = [self send:SCI_SELECTIONISRECTANGLE] != 0;
+    NSButton *byColumn = [NSButton checkboxWithTitle:N2L(@"依框選的直欄排序與合併") target:nil action:nil];
+    byColumn.frame = NSMakeRect(0, 2, 300, 18);
+    byColumn.enabled = rectangular;
+    byColumn.state = rectangular ? NSControlStateValueOn : NSControlStateValueOff;
+    [v addSubview:byColumn];
+    NSArray *orders = @[N2L(@"遞增排序"), N2L(@"遞減排序"), N2L(@"隨機排列"), N2L(@"保留行順序"), N2L(@"反轉行順序")];
     NSInteger savedOrder = [saved[@"order"] integerValue];
     NSMutableArray<NSButton *> *radios = [NSMutableArray array];
     for (NSInteger i = 0; i < (NSInteger)orders.count; i++) {
         NSButton *r = [NSButton radioButtonWithTitle:orders[i] target:self action:@selector(n2SortRadio:)];
-        r.frame = NSMakeRect(0, 210 - i * 22, 300, 18);
+        r.frame = NSMakeRect(0, 238 - i * 22, 300, 18);
         r.tag = i;
         r.state = (i == savedOrder) ? NSControlStateValueOn : NSControlStateValueOff;
         [v addSubview:r];
         [radios addObject:r];
     }
-    NSArray *checkTitles = @[@"合併重複行（保留一行）", @"移除重複行（全部移除）", @"移除不重複的行", @"不區分大小寫", @"依數值邏輯比較（file2 排在 file10 前）"];
+    NSArray *checkTitles = @[N2L(@"合併重複行（保留一行）"), N2L(@"移除重複行（全部移除）"), N2L(@"移除不重複的行"), N2L(@"不區分大小寫"), N2L(@"依數值邏輯比較（file2 排在 file10 前）")];
     NSArray *checkKeys = @[@"merge", @"removeDup", @"removeUnique", @"caseInsensitive", @"logical"];
     NSMutableArray<NSButton *> *checks = [NSMutableArray array];
     for (NSInteger i = 0; i < (NSInteger)checkTitles.count; i++) {
         NSButton *c = [NSButton checkboxWithTitle:checkTitles[i] target:nil action:nil];
-        c.frame = NSMakeRect(0, 92 - i * 22 - (i >= 3 ? 8 : 0), 300, 18);
+        c.frame = NSMakeRect(0, 120 - i * 22 - (i >= 3 ? 8 : 0), 300, 18);
         c.state = [saved[checkKeys[i]] boolValue] ? NSControlStateValueOn : NSControlStateValueOff;
         [v addSubview:c];
         [checks addObject:c];
     }
-    [self runForm:@"排序／移除重複行" info:@"有選取時處理選取的行，沒有選取時處理整份文件。" accessory:v first:nil ok:^{
+    [self runForm:N2L(@"排序／移除重複行") info:N2L(@"有選取時處理選取的行，沒有選取時處理整份文件。") accessory:v first:nil ok:^{
         N2SortOptions o = {};
         for (NSButton *r in radios) if (r.state == NSControlStateValueOn) o.order = (N2SortOrder)r.tag;
         o.mergeDuplicates = checks[0].state == NSControlStateValueOn;
@@ -425,8 +433,44 @@ static NSTextField *Field(NSRect r, NSString *value) {
         [ud setObject:@{@"order": @(o.order), @"merge": @(o.mergeDuplicates), @"removeDup": @(o.removeDuplicates),
                         @"removeUnique": @(o.removeUnique), @"caseInsensitive": @(o.caseInsensitive), @"logical": @(o.logical)}
                forKey:@"SortOptions"];
+        if (rectangular) { [self sortRectangle:o byColumn:byColumn.state == NSControlStateValueOn]; return; }
         [self transformLines:N2ScopeWholeDocument with:^(NSArray *l) { return N2SortLines(l, o); }];
     }];
+}
+
+// 直欄選取的排序與合併：移動整行；比較內容是每行被框選的部分（框線寬度為 0 時，從該欄比到行尾）
+- (void)sortRectangle:(N2SortOptions)o byColumn:(BOOL)byColumn {
+    if ([self rejectIfReadOnly] || ![self send:SCI_SELECTIONISRECTANGLE]) return;
+    sptr_t anchor = [self send:SCI_GETRECTANGULARSELECTIONANCHOR], caret = [self send:SCI_GETRECTANGULARSELECTIONCARET];
+    sptr_t anchorLine = [self send:SCI_LINEFROMPOSITION w:anchor], caretLine = [self send:SCI_LINEFROMPOSITION w:caret];
+    sptr_t anchorCol = [self send:SCI_GETCOLUMN w:anchor] + [self send:SCI_GETRECTANGULARSELECTIONANCHORVIRTUALSPACE];
+    sptr_t caretCol = [self send:SCI_GETCOLUMN w:caret] + [self send:SCI_GETRECTANGULARSELECTIONCARETVIRTUALSPACE];
+    sptr_t first = MIN(anchorLine, caretLine), last = MAX(anchorLine, caretLine);
+    if (first == last) return;
+    NSMutableDictionary<NSNumber *, NSString *> *selected = [NSMutableDictionary dictionary];
+    for (sptr_t i = 0, n = [self send:SCI_GETSELECTIONS]; i < n; i++) {
+        sptr_t a = [self send:SCI_GETSELECTIONNSTART w:i], b = [self send:SCI_GETSELECTIONNEND w:i], line = [self send:SCI_LINEFROMPOSITION w:a];
+        if (anchorCol == caretCol) b = [self send:SCI_GETLINEENDPOSITION w:line];
+        std::string t = [self rangeText:a to:b];
+        selected[@(line)] = [[NSString alloc] initWithBytes:t.data() length:t.size() encoding:NSUTF8StringEncoding] ?: @"";
+    }
+    NSMutableArray *lines = [NSMutableArray array], *keys = [NSMutableArray array];
+    for (sptr_t l = first; l <= last; l++) {
+        std::string t = [self rangeText:[self send:SCI_POSITIONFROMLINE w:l] to:[self send:SCI_GETLINEENDPOSITION w:l]];
+        NSString *text = [[NSString alloc] initWithBytes:t.data() length:t.size() encoding:NSUTF8StringEncoding];
+        if (!text) { [self showMessage:N2L(@"選取範圍含有無效的文字。") info:nil]; return; }
+        [lines addObject:text];
+        [keys addObject:byColumn ? selected[@(l)] ?: @"" : text];
+    }
+    NSArray *sorted = N2SortLinesByKeys(lines, keys, o);
+    std::string out;
+    if (!ToUTF8([sorted componentsJoinedByString:self.eolString], out)) return;
+    [self replaceFrom:[self send:SCI_POSITIONFROMLINE w:first] to:[self send:SCI_GETLINEENDPOSITION w:last] with:out select:NO];
+    // 保留直欄選取（行數可能變少）
+    sptr_t newLast = first + MAX((NSInteger)sorted.count - 1, 0);
+    if (anchorLine > caretLine) anchorLine = newLast; else caretLine = newLast;
+    [self send:SCI_SETRECTANGULARSELECTIONANCHOR w:[self send:SCI_FINDCOLUMN w:anchorLine l:anchorCol]];
+    [self send:SCI_SETRECTANGULARSELECTIONCARET w:[self send:SCI_FINDCOLUMN w:caretLine l:caretCol]];
 }
 
 // 同一個 superview 裡 action 相同的 radio 按鈕會自動互斥；這個方法只是讓它們有共同的 action
@@ -435,17 +479,17 @@ static NSTextField *Field(NSRect r, NSString *value) {
 - (IBAction)modifyLines:(id)sender {
     NSUserDefaults *ud = NSUserDefaults.standardUserDefaults;
     NSView *v = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 340, 150)];
-    [v addSubview:Label(@"加在行首：", NSMakeRect(0, 124, 340, 18))];
+    [v addSubview:Label(N2L(@"加在行首："), NSMakeRect(0, 124, 340, 18))];
     NSTextField *prefix = Field(NSMakeRect(0, 98, 340, 24), [ud stringForKey:@"ModifyLinesPrefix"]);
     [v addSubview:prefix];
-    [v addSubview:Label(@"加在行尾：", NSMakeRect(0, 72, 340, 18))];
+    [v addSubview:Label(N2L(@"加在行尾："), NSMakeRect(0, 72, 340, 18))];
     NSTextField *suffix = Field(NSMakeRect(0, 46, 340, 24), [ud stringForKey:@"ModifyLinesSuffix"]);
     [v addSubview:suffix];
-    NSTextField *hint = Label(@"$(L) 行號　$(N) 從 1 編號　$(I) 從 0 編號\n加 0 補零，例如 $(0N)", NSMakeRect(0, 0, 340, 36));
+    NSTextField *hint = Label(N2L(@"$(L) 行號　$(N) 從 1 編號　$(I) 從 0 編號\n加 0 補零，例如 $(0N)"), NSMakeRect(0, 0, 340, 36));
     hint.textColor = NSColor.secondaryLabelColor;
     hint.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
     [v addSubview:hint];
-    [self runForm:@"修改行" info:@"有選取時處理選取的行，沒有選取時處理目前行。" accessory:v first:prefix ok:^{
+    [self runForm:N2L(@"修改行") info:N2L(@"有選取時處理選取的行，沒有選取時處理目前行。") accessory:v first:prefix ok:^{
         [ud setObject:prefix.stringValue forKey:@"ModifyLinesPrefix"];
         [ud setObject:suffix.stringValue forKey:@"ModifyLinesSuffix"];
         sptr_t a, b; BOOL had;
@@ -460,13 +504,13 @@ static NSTextField *Field(NSRect r, NSString *value) {
     if (![self requireSimpleSelection]) return;
     NSUserDefaults *ud = NSUserDefaults.standardUserDefaults;
     NSView *v = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 340, 104)];
-    [v addSubview:Label(@"加在前面：", NSMakeRect(0, 82, 340, 18))];
+    [v addSubview:Label(N2L(@"加在前面："), NSMakeRect(0, 82, 340, 18))];
     NSTextField *before = Field(NSMakeRect(0, 56, 340, 24), [ud stringForKey:@"EncloseBefore"]);
     [v addSubview:before];
-    [v addSubview:Label(@"加在後面：", NSMakeRect(0, 30, 340, 18))];
+    [v addSubview:Label(N2L(@"加在後面："), NSMakeRect(0, 30, 340, 18))];
     NSTextField *after = Field(NSMakeRect(0, 4, 340, 24), [ud stringForKey:@"EncloseAfter"]);
     [v addSubview:after];
-    [self runForm:@"在選取範圍前後加入文字" info:nil accessory:v first:before ok:^{
+    [self runForm:N2L(@"在選取範圍前後加入文字") info:nil accessory:v first:before ok:^{
         [ud setObject:before.stringValue forKey:@"EncloseBefore"];
         [ud setObject:after.stringValue forKey:@"EncloseAfter"];
         sptr_t a = [self send:SCI_GETSELECTIONSTART], b = [self send:SCI_GETSELECTIONEND];
@@ -485,13 +529,13 @@ static NSTextField *Field(NSRect r, NSString *value) {
 
 - (IBAction)toggleLineComment:(id)sender {
     NSString *token = N2SyntaxLineComment(self.doc.effectiveLanguageID);
-    if (!token) { [self showMessage:@"這個語言沒有行註解符號。" info:@"可以從「格式 → 語法上色」選擇語言。"]; return; }
+    if (!token) { [self showMessage:N2L(@"這個語言沒有行註解符號。") info:N2L(@"可以從「格式 → 語法上色」選擇語言。")]; return; }
     [self transformLines:N2ScopeCurrentLine with:^(NSArray *l) { return N2ToggleLineComment(l, token); }];
 }
 
 - (IBAction)toggleBlockComment:(id)sender {
     NSArray *pair = N2SyntaxBlockComment(self.doc.effectiveLanguageID);
-    if (!pair) { [self showMessage:@"這個語言沒有區塊註解符號。" info:nil]; return; }
+    if (!pair) { [self showMessage:N2L(@"這個語言沒有區塊註解符號。") info:nil]; return; }
     [self transformSelection:NO with:^NSString *(NSString *t, NSString **e) {
         NSString *open = pair[0], *close = pair[1];
         if ([t hasPrefix:open] && [t hasSuffix:close] && t.length >= open.length + close.length)
@@ -557,7 +601,7 @@ static NSTextField *Field(NSRect r, NSString *value) {
 
 - (IBAction)insertFilePath:(id)sender {
     NSURL *u = self.doc.fileURL;
-    if (!u) { [self showMessage:@"這份文件還沒有儲存。" info:@"儲存後才有完整路徑。"]; return; }
+    if (!u) { [self showMessage:N2L(@"這份文件還沒有儲存。") info:N2L(@"儲存後才有完整路徑。")]; return; }
     [self insertString:u.path];
 }
 

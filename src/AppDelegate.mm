@@ -68,7 +68,7 @@ void N2ShowFileSearch(void);
             handler(nil, NO, nil);
             return;
         }
-        [super noteNewRecentDocumentURL:link.archiveURL];
+        if (N2ShouldRememberRecentFiles()) [super noteNewRecentDocumentURL:link.archiveURL];
         [super openDocumentWithContentsOfURL:link.workURL display:display
                            completionHandler:^(NSDocument *doc, BOOL already, NSError *e) {
             if ([doc isKindOfClass:Document.class]) {
@@ -88,7 +88,7 @@ void N2ShowFileSearch(void);
 
 // 暫存工作檔不加入「最近使用的檔案」
 - (void)noteNewRecentDocumentURL:(NSURL *)url {
-    if (!N2IsArchiveWorkURL(url)) [super noteNewRecentDocumentURL:url];
+    if (!N2IsArchiveWorkURL(url) && N2ShouldRememberRecentFiles()) [super noteNewRecentDocumentURL:url];
 }
 @end
 
@@ -100,6 +100,7 @@ void N2ShowFileSearch(void);
 - (void)applicationWillFinishLaunching:(NSNotification *)n {
     [N2DocumentController new];   // 第一個建立的 NSDocumentController 會成為共用實例
     [N2Settings registerDefaults];
+    N2InstallBehavior();
     N2ApplyLanguagePreference();   // 系統的開啟／儲存視窗使用相同語言（下次啟動生效）
     [self buildMainMenu];
     N2InstallTabMiddleClick();
@@ -111,29 +112,32 @@ void N2ShowFileSearch(void);
 
 // 啟動時要還原上次的分頁：先不建立空白文件，還原失敗（檔案都不在了）才建立
 - (BOOL)applicationShouldOpenUntitledFile:(NSApplication *)sender {
-    if (!_launched) return !N2HasSessionToRestore();
+    if (!_launched) return !N2HasSessionToRestore() && !N2CommandLineOpensDocument();
     return YES;
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)n {
-    if (!N2HasSessionToRestore()) { _launched = YES; return; }
+    if (!N2HasSessionToRestore()) { _launched = YES; N2CommandLineLaunched(); return; }
     N2RestoreSession(^(BOOL restored) {
         self->_launched = YES;
-        if (!NSDocumentController.sharedDocumentController.documents.count)
+        if (!NSDocumentController.sharedDocumentController.documents.count && !N2CommandLineOpensDocument())
             [NSDocumentController.sharedDocumentController newDocument:nil];
+        N2CommandLineLaunched();
     });
 }
 
 // 結束時記錄目前的分頁，下次啟動還原（只記已存檔的文件）
 - (void)applicationWillTerminate:(NSNotification *)n {
     N2CloudPrepareForTermination();   // 各分頁接著保存雲端逐檔設定：伺服器連不上時不要卡太久
-    if (!_resetting) N2SaveSession();
+    if (!_resetting) { N2SaveSession(); N2SettingsWillTerminate(); }
 }
 
 - (IBAction)saveAllDocuments:(id)sender { N2SaveAllDocuments(); }
 - (IBAction)reopenClosedTab:(id)sender { N2ReopenClosedDocument(); }
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
     if (item.action == @selector(reopenClosedTab:)) return N2HasClosedDocuments();
+    if (item.action == @selector(toggleSecondStyle:))
+        item.state = [NSUserDefaults.standardUserDefaults boolForKey:N2KeyUseSecondStyle] ? NSControlStateValueOn : NSControlStateValueOff;
     return YES;
 }
 // 沒有文件視窗時也能開啟雲端檔案與設定（有視窗時由編輯視窗處理，開在同一個視窗的分頁）
@@ -204,9 +208,21 @@ static EditorWindowController *FrontEditor(void) {
 
 - (IBAction)showImageText:(id)sender { N2ShowImageText(FrontEditor()); }
 - (IBAction)openWebsite:(id)sender { N2OpenWebsite(); }
+- (IBAction)showCommandLineHelp:(id)sender { N2ShowCommandLineHelp(); }
+- (IBAction)showStyleScheme:(id)sender { N2ShowStyleSchemeWindow(); }
+- (IBAction)toggleSecondStyle:(id)sender {
+    NSUserDefaults *ud = NSUserDefaults.standardUserDefaults;
+    [ud setBool:![ud boolForKey:N2KeyUseSecondStyle] forKey:N2KeyUseSecondStyle];
+}
 
 // 不受「開啟文件：在分頁中」影響，固定開在獨立視窗
 - (IBAction)newDocumentWindow:(id)sender {
+    // 設定「執行工具前儲存：啟用」：開新視窗前也先儲存目前的文件（與 Windows 版相同）
+    EditorWindowController *front = [NSUserDefaults.standardUserDefaults integerForKey:N2KeySaveBeforeTools] == N2SaveToolsOn ? FrontEditor() : nil;
+    if (front) { [front saveBeforeRunningTool:^{ [self openDocumentWindow]; }]; return; }
+    [self openDocumentWindow];
+}
+- (void)openDocumentWindow {
     NSError *e = nil;
     NSDocument *d = [NSDocumentController.sharedDocumentController openUntitledDocumentAndDisplay:NO error:&e];
     if (!d) { if (e) [NSApp presentError:e]; return; }
@@ -259,6 +275,7 @@ static EditorWindowController *FrontEditor(void) {
     Item(app, [NSString stringWithFormat:N2L(@"關於 %@"), appName], @selector(showAbout:), nil);
     Sep(app);
     Item(app, @"設定…", @selector(showPreferences:), @",");
+    N2BuildSettingsMenu(Submenu(app, @"設定檔管理"));
     Sep(app);
     NSMenu *services = Submenu(app, @"服務");
     NSApp.servicesMenu = services;
@@ -403,6 +420,8 @@ static EditorWindowController *FrontEditor(void) {
     Item(view, @"進入全螢幕", @selector(toggleFullScreen:), @"f", C | K);
     Item(view, @"最上層顯示", @selector(toggleAlwaysOnTop:), nil);
     Item(view, @"透明模式", @selector(toggleTransparency:), nil);
+    Item(view, @"固定視窗位置", @selector(toggleStickyWindow:), nil);
+    N2BuildTitleMenu(Submenu(view, @"視窗標題顯示"));
     Sep(view);
     Item(view, @"工具列", @selector(toggleToolbarVisible:), @"t", C | O);
     Item(view, @"自訂工具列…", @selector(customizeToolbar:), nil);
@@ -424,7 +443,10 @@ static EditorWindowController *FrontEditor(void) {
     Item(same, @"停用", @selector(setHighlightMode:), nil, 0, N2HighlightOff);
     Item(same, @"單字", @selector(setHighlightMode:), nil, 0, N2HighlightWord);
     Item(same, @"選取範圍", @selector(setHighlightMode:), nil, 0, N2HighlightSelection);
+    Item(same, @"單字與選取範圍", @selector(setHighlightMode:), nil, 0, N2HighlightWordAndSelection);
     Item(same, @"未選取時標示單字", @selector(setHighlightMode:), nil, 0, N2HighlightWordNoSelection);
+    Sep(same);
+    Item(same, @"在整份文件中編輯單字", @selector(toggleEditWholeDocument:), nil);
     Item(view, @"反向色彩", @selector(toggleInvertColors:), nil);
     Sep(view);
     NSMenu *split = Submenu(view, @"分割視窗");
@@ -469,11 +491,15 @@ static EditorWindowController *FrontEditor(void) {
     for (NSInteger i = 0; i < (NSInteger)ids.count; i++)
         Item(lang, N2SyntaxDisplayName(ids[i]), @selector(selectLanguage:), nil, 0, i);
     Item(format, @"此檔案恢復自動判斷語法", @selector(resetFileSyntax:), nil);
+    Item(format, @"使用第二組預設語法配置", @selector(toggleSecondStyle:), Key(NSF12FunctionKey), S);
+    Item(format, @"自訂語法配置…", @selector(showStyleScheme:), Key(NSF12FunctionKey), K);
     Sep(format);
     Item(format, @"自動換行", @selector(toggleWordWrap:), nil);
     Item(format, @"此檔案自動換行", @selector(toggleFileWordWrap:), nil);
     Item(format, @"此檔案恢復預設換行", @selector(resetFileWordWrap:), nil);
     NSMenu *wrap = Submenu(format, @"換行與段落");
+    Item(wrap, @"自動換行設定…", @selector(showWrapSettings:), nil);
+    Sep(wrap);
     Item(wrap, @"依欄寬換行…", @selector(wrapToColumn:), nil);
     Item(wrap, @"依視窗寬度拆分行", @selector(splitLinesToWindow:), nil);
     Sep(wrap);
@@ -566,12 +592,21 @@ static EditorWindowController *FrontEditor(void) {
     Item(eval, @"目前選取範圍", @selector(setEvalMode:), nil, 0, N2EvalSelection);
     Item(eval, @"目前選取範圍或目前行", @selector(setEvalMode:), nil, 0, N2EvalLine);
     Sep(eval);
+    Item(eval, @"十進位", @selector(setMathBase:), nil, 0, 0);
+    Item(eval, @"十六進位", @selector(setMathBase:), nil, 0, 1);
+    Item(eval, @"二進位", @selector(setMathBase:), nil, 0, 2);
+    Item(eval, @"八進位", @selector(setMathBase:), nil, 0, 3);
+    Sep(eval);
     Item(eval, @"複製結果", @selector(copyEvalResult:), nil);
     Sep(tools);
     NSMenu *external = Submenu(tools, @"外部工具");
     Item(external, @"執行文件", @selector(launchDocument:), nil);
     Item(external, @"開啟方式…", @selector(openWithApplication:), nil);
     Item(external, @"執行命令…", @selector(runCommand:), nil);
+    NSMenu *saveFirst = Submenu(external, @"執行工具前儲存");
+    Item(saveFirst, @"停用", @selector(setSaveBeforeTools:), nil, 0, N2SaveToolsOff);
+    Item(saveFirst, @"啟用", @selector(setSaveBeforeTools:), nil, 0, N2SaveToolsOn);
+    Item(saveFirst, @"啟用（新視窗除外）", @selector(setSaveBeforeTools:), nil, 0, N2SaveToolsExceptNewWindow);
     N2BuildStartMenu(Submenu(external, @"開始"));
 
     // 視窗
@@ -603,6 +638,7 @@ static EditorWindowController *FrontEditor(void) {
     // 說明
     NSMenu *help = Submenu(main, @"說明");
     Item(help, @"使用手冊…", @selector(openWebsite:), nil);
+    Item(help, @"命令列參數…", @selector(showCommandLineHelp:), nil);
     Item(help, @"官方網站", @selector(openWebsite:), nil);
     NSApp.helpMenu = help;
 

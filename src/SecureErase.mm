@@ -1,4 +1,5 @@
 // 檔案 → 安全刪除目前檔案：覆寫、同步寫入、回讀驗證與刪除流程沿用 Windows 版 SecureEraseCore.h
+#import "Localization.h"
 #import "EditorWindowController.h"
 #import "Document.h"
 #import "History.h"
@@ -52,27 +53,27 @@ public:
 - (IBAction)secureEraseFile:(id)sender {
     Document *doc = self.doc;
     NSURL *target = doc.archiveLink ? doc.archiveLink.archiveURL : doc.fileURL;
-    if (!target) { [self showMessage:@"這份文件還沒有存成檔案，沒有可刪除的原檔。" info:nil]; return; }
+    if (!target) { [self showMessage:N2L(@"這份文件還沒有存成檔案，沒有可刪除的原檔。") info:nil]; return; }
     NSDictionary *attrs = [NSFileManager.defaultManager attributesOfItemAtPath:target.path error:nil];
-    if (!attrs) { [self showMessage:@"找不到原檔。" info:target.path]; return; }
-    if (![attrs.fileType isEqualToString:NSFileTypeRegular]) { [self showMessage:@"只能處理一般檔案（不支援符號連結或特殊檔案）。" info:target.path]; return; }
+    if (!attrs) { [self showMessage:N2L(@"找不到原檔。") info:target.path]; return; }
+    if (![attrs.fileType isEqualToString:NSFileTypeRegular]) { [self showMessage:N2L(@"只能處理一般檔案（不支援符號連結或特殊檔案）。") info:target.path]; return; }
     unsigned long long size = attrs.fileSize;
 
     NSAlert *a = [NSAlert new];
     a.alertStyle = NSAlertStyleCritical;
-    a.messageText = @"安全刪除目前檔案";
-    NSMutableString *info = [NSMutableString stringWithFormat:@"%@\n大小：%@\n\n會先以 0 覆寫整個檔案、同步寫入並回讀驗證，然後刪除。這個動作無法復原。",
+    a.messageText = N2L(@"安全刪除目前檔案");
+    NSMutableString *info = [NSMutableString stringWithFormat:N2L(@"%@\n大小：%@\n\n會先以 0 覆寫整個檔案、同步寫入並回讀驗證，然後刪除。這個動作無法復原。"),
                              target.path, [NSByteCountFormatter stringFromByteCount:(long long)size countStyle:NSByteCountFormatterCountStyleFile]];
-    if (doc.archiveLink) [info appendString:@"\n\n這是壓縮檔內的文件：會刪除整個壓縮檔（包含所有成員），不是只清除單一成員。"];
-    [info appendString:@"\n\n注意：macOS 的 APFS（寫入時複製、快照）與 SSD 的損耗平均機制，可能讓舊資料仍殘留在磁碟其他位置；"
-                       @"這是檔案內容覆寫，不是整碟清除或實體媒體清除保證。版本歷史與 Time Machine 備份不會被處理。"];
+    if (doc.archiveLink) [info appendString:N2L(@"\n\n這是壓縮檔內的文件：會刪除整個壓縮檔（包含所有成員），不是只清除單一成員。")];
+    [info appendString:N2L(@"\n\n注意：macOS 的 APFS（寫入時複製、快照）與 SSD 的損耗平均機制，可能讓舊資料仍殘留在磁碟其他位置；"
+                       @"這是檔案內容覆寫，不是整碟清除或實體媒體清除保證。版本歷史與 Time Machine 備份不會被處理。")];
     a.informativeText = info;
-    NSButton *confirm = [NSButton checkboxWithTitle:doc.isDocumentEdited ? @"我了解檔案會被覆寫並刪除，且同意捨棄未儲存的修改"
-                                                                         : @"我了解檔案會被覆寫並刪除，無法復原" target:nil action:nil];
+    NSButton *confirm = [NSButton checkboxWithTitle:doc.isDocumentEdited ? N2L(@"我了解檔案會被覆寫並刪除，且同意捨棄未儲存的修改")
+                                                                         : N2L(@"我了解檔案會被覆寫並刪除，無法復原") target:nil action:nil];
     [confirm sizeToFit];
     a.accessoryView = confirm;
-    NSButton *go = [a addButtonWithTitle:@"覆寫並刪除"];
-    [a addButtonWithTitle:@"取消"].keyEquivalent = @"\033";
+    NSButton *go = [a addButtonWithTitle:N2L(@"覆寫並刪除")];
+    [a addButtonWithTitle:N2L(@"取消")].keyEquivalent = @"\033";
     go.keyEquivalent = @"";
     go.enabled = NO;
     confirm.target = go;   // 勾選後才啟用「覆寫並刪除」
@@ -87,9 +88,9 @@ public:
     NSPanel *panel = [[NSPanel alloc] initWithContentRect:NSMakeRect(0, 0, 380, 110) styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:YES];
     NSProgressIndicator *bar = [[NSProgressIndicator alloc] initWithFrame:NSMakeRect(20, 50, 340, 20)];
     bar.indeterminate = NO; bar.minValue = 0; bar.maxValue = 1;
-    NSTextField *label = [NSTextField labelWithString:@"檢查中…"];
+    NSTextField *label = [NSTextField labelWithString:N2L(@"檢查中…")];
     label.frame = NSMakeRect(20, 76, 340, 18);
-    NSButton *stop = [NSButton buttonWithTitle:@"停止" target:nil action:nil];
+    NSButton *stop = [NSButton buttonWithTitle:N2L(@"停止") target:nil action:nil];
     stop.frame = NSMakeRect(270, 8, 96, 32);
     for (NSView *v in @[bar, label, stop]) [panel.contentView addSubview:v];
     auto cancel = std::make_shared<std::atomic<bool>>(false);
@@ -99,7 +100,7 @@ public:
     [self.window beginSheet:panel completionHandler:nil];
     NSTimer *timer = [NSTimer scheduledTimerWithTimeInterval:0.1 repeats:YES block:^(NSTimer *t) {
         if (stop.state == NSControlStateValueOn) *cancel = true;
-        static NSArray *names = @[@"檢查中…", @"準備中…", @"覆寫中…", @"同步寫入中…", @"回讀驗證中…", @"刪除中…", @"完成"];
+        static NSArray *names = @[N2L(@"檢查中…"), N2L(@"準備中…"), N2L(@"覆寫中…"), N2L(@"同步寫入中…"), N2L(@"回讀驗證中…"), N2L(@"刪除中…"), N2L(@"完成")];
         int s = *stage;
         label.stringValue = s < (int)names.count ? names[(NSUInteger)s] : @"";
         bar.doubleValue = size ? (double)*progress / (double)size : 1;
@@ -114,22 +115,22 @@ public:
                 [stage, progress](xs::erase::Update u) { *stage = (int)u.stage; *progress = u.completed; },
                 [cancel] { return cancel->load(); });
         } catch (const xs::erase::Failure &f) {
-            openError = f.reason == xs::erase::Error::Links ? @"檔案有多個硬連結，無法確保處理所有名稱，已停止。"
-                      : f.reason == xs::erase::Error::Unsupported ? @"不是一般檔案，已停止。"
-                      : [NSString stringWithFormat:@"無法開啟檔案（錯誤碼 %lu），已停止，檔案沒有被修改。", f.system];
+            openError = f.reason == xs::erase::Error::Links ? N2L(@"檔案有多個硬連結，無法確保處理所有名稱，已停止。")
+                      : f.reason == xs::erase::Error::Unsupported ? N2L(@"不是一般檔案，已停止。")
+                      : [NSString stringWithFormat:N2L(@"無法開啟檔案（錯誤碼 %lu），已停止，檔案沒有被修改。"), f.system];
         }
         dispatch_async(dispatch_get_main_queue(), ^{
             [timer invalidate];
             [self.window endSheet:panel];
-            if (openError) { [self showMessage:@"安全刪除未執行。" info:openError]; return; }
+            if (openError) { [self showMessage:N2L(@"安全刪除未執行。") info:openError]; return; }
             NSString *result;
-            if (out.deleted) result = [NSString stringWithFormat:@"已覆寫 %llu 位元組、回讀驗證完成並刪除。", out.written];
-            else if (out.overwriteVerified) result = @"覆寫與驗證已完成，但刪除未確認，請手動檢查檔案。";
-            else if (out.possiblyChanged) result = [NSString stringWithFormat:@"處理中斷（錯誤碼 %lu），檔案可能已部分覆寫。", out.system];
-            else result = @"未開始覆寫，檔案沒有被修改。";
+            if (out.deleted) result = [NSString stringWithFormat:N2L(@"已覆寫 %llu 位元組、回讀驗證完成並刪除。"), out.written];
+            else if (out.overwriteVerified) result = N2L(@"覆寫與驗證已完成，但刪除未確認，請手動檢查檔案。");
+            else if (out.possiblyChanged) result = [NSString stringWithFormat:N2L(@"處理中斷（錯誤碼 %lu），檔案可能已部分覆寫。"), out.system];
+            else result = N2L(@"未開始覆寫，檔案沒有被修改。");
             BOOL destroyed = out.deleted || out.possiblyChanged || out.overwriteVerified;
             NSAlert *done = [NSAlert new];
-            done.messageText = out.deleted ? @"安全刪除完成" : @"安全刪除沒有完全成功";
+            done.messageText = out.deleted ? N2L(@"安全刪除完成") : N2L(@"安全刪除沒有完全成功");
             done.informativeText = result;
             [done beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) {
                 if (!destroyed) return;

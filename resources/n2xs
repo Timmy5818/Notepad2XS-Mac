@@ -1,0 +1,12 @@
+#!/bin/bash
+# 在終端機開啟 Notepad2XS：n2xs [參數] [檔案…]（參數說明：n2xs --help）
+src="$0"
+while [ -L "$src" ]; do
+  t="$(readlink "$src")"
+  case "$t" in /*) src="$t";; *) src="$(dirname "$src")/$t";; esac
+done
+app="$(cd "$(dirname "$src")/../MacOS" && pwd)/Notepad2XS" || exit 1
+for a in "$@"; do
+  case "$a" in --help|--version) exec "$app" "$a";; esac
+done
+nohup "$app" "$@" >/dev/null 2>&1 &

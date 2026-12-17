@@ -309,19 +309,19 @@ NSArray<NSString *> *N2SplitLines(NSString *text) {
     return lines;
 }
 
-NSArray<NSString *> *N2SortLines(NSArray<NSString *> *lines, N2SortOptions opt) {
-    NSString *(^key)(NSString *) = ^NSString *(NSString *l) {
-        return opt.caseInsensitive ? l.lowercaseString : l;
-    };
+NSArray<NSString *> *N2SortLines(NSArray<NSString *> *lines, N2SortOptions opt) { return N2SortLinesByKeys(lines, lines, opt); }
+
+NSArray<NSString *> *N2SortLinesByKeys(NSArray<NSString *> *lines, NSArray<NSString *> *keys, N2SortOptions opt) {
+    NSString *(^key)(NSUInteger) = ^NSString *(NSUInteger i) { return opt.caseInsensitive ? keys[i].lowercaseString : keys[i]; };
 
     // 計算每行（依比較鍵）出現次數
     NSCountedSet *counts = [NSCountedSet new];
-    for (NSString *l in lines) [counts addObject:key(l)];
+    for (NSUInteger i = 0; i < lines.count; i++) [counts addObject:key(i)];
 
-    NSMutableArray<NSString *> *work = [NSMutableArray arrayWithCapacity:lines.count];
+    NSMutableArray<NSNumber *> *work = [NSMutableArray arrayWithCapacity:lines.count];   // 行的編號
     NSMutableSet *seen = [NSMutableSet set];
-    for (NSString *l in lines) {
-        NSString *k = key(l);
+    for (NSUInteger i = 0; i < lines.count; i++) {
+        NSString *k = key(i);
         NSUInteger n = [counts countForObject:k];
         if (opt.removeDuplicates && n > 1) continue;
         if (opt.removeUnique && n == 1) continue;
@@ -329,24 +329,24 @@ NSArray<NSString *> *N2SortLines(NSArray<NSString *> *lines, N2SortOptions opt) 
             if ([seen containsObject:k]) continue;
             [seen addObject:k];
         }
-        [work addObject:l];
+        [work addObject:@(i)];
     }
 
-    NSComparator cmp = ^NSComparisonResult(NSString *a, NSString *b) {
-        NSComparisonResult r;
+    NSComparator cmp = ^NSComparisonResult(NSNumber *x, NSNumber *y) {
+        NSString *a = keys[x.unsignedIntegerValue], *b = keys[y.unsignedIntegerValue];
         // 不分大小寫時，只差大小寫的兩行視為相同（維持原順序），與 Windows StrCmpLogicalW 一致
         NSStringCompareOptions o = 0;
         if (opt.logical) o |= NSNumericSearch;
         if (opt.caseInsensitive) o |= NSCaseInsensitiveSearch;
-        r = [a compare:b options:o range:NSMakeRange(0, a.length) locale:NSLocale.currentLocale];
-        return r;
+        return [a compare:b options:o range:NSMakeRange(0, a.length) locale:NSLocale.currentLocale];
     };
 
     switch (opt.order) {
-        case N2SortAscending:
-            return [work sortedArrayWithOptions:NSSortStable usingComparator:cmp];
-        case N2SortDescending:
-            return [work sortedArrayWithOptions:NSSortStable usingComparator:^NSComparisonResult(id a, id b) { return cmp(b, a); }];
+        case N2SortAscending: [work sortWithOptions:NSSortStable usingComparator:cmp]; break;
+        case N2SortDescending: {
+            [work sortWithOptions:NSSortStable usingComparator:^NSComparisonResult(id a, id b) { return cmp(b, a); }];
+            break;
+        }
         case N2SortShuffle: {
             std::random_device rd;
             std::mt19937 gen(rd());
@@ -354,14 +354,14 @@ NSArray<NSString *> *N2SortLines(NSArray<NSString *> *lines, N2SortOptions opt) 
                 std::uniform_int_distribution<NSUInteger> d(0, i - 1);
                 [work exchangeObjectAtIndex:i - 1 withObjectAtIndex:d(gen)];
             }
-            return work;
+            break;
         }
-        case N2SortReverse:
-            return work.reverseObjectEnumerator.allObjects;
-        case N2SortKeepOrder:
-        default:
-            return work;
+        case N2SortReverse: work = [work.reverseObjectEnumerator.allObjects mutableCopy]; break;
+        case N2SortKeepOrder: break;
     }
+    NSMutableArray *out = [NSMutableArray arrayWithCapacity:work.count];
+    for (NSNumber *i in work) [out addObject:lines[i.unsignedIntegerValue]];
+    return out;
 }
 
 static NSArray *Map(NSArray<NSString *> *lines, NSString *(^f)(NSString *)) {

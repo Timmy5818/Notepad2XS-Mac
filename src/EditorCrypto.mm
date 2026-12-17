@@ -1,4 +1,5 @@
 // 編輯視窗的加解密指令：EXES／AES 加密與解密、開檔自動解密、鎖定外觀、EX_MD3 雜湊
+#import "Localization.h"
 #import "EditorWindowController.h"
 #import "Document.h"
 #import "CryptoUI.h"
@@ -33,9 +34,9 @@ static sptr_t SC(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0)
     NSString *sub = @"";
     switch (doc.cryptoState) {
         case N2CryptoDecryptedAuto:
-        case N2CryptoDecryptedManual: sub = [NSString stringWithFormat:@"%@｜已解密", name]; break;
-        case N2CryptoLockedExternal: sub = [NSString stringWithFormat:@"%@ 密文・已鎖定（請解密）", name]; break;
-        case N2CryptoLockedNewCipher: sub = [NSString stringWithFormat:@"%@ 密文・唯讀", name]; break;
+        case N2CryptoDecryptedManual: sub = [NSString stringWithFormat:N2L(@"%@｜已解密"), name]; break;
+        case N2CryptoLockedExternal: sub = [NSString stringWithFormat:N2L(@"%@ 密文・已鎖定（請解密）"), name]; break;
+        case N2CryptoLockedNewCipher: sub = [NSString stringWithFormat:N2L(@"%@ 密文・唯讀"), name]; break;
         default: break;
     }
     self.window.subtitle = sub;
@@ -82,22 +83,22 @@ static sptr_t SC(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0)
 
 - (void)encryptDocument:(N2CryptoAlgorithm)alg {
     Document *doc = self.doc;
-    if (doc.isCryptoLocked) { [self showMessage:@"文件目前是密文，請先解密。" info:nil]; return; }
+    if (doc.isCryptoLocked) { [self showMessage:N2L(@"文件目前是密文，請先解密。") info:nil]; return; }
     std::string text = self.wholeText;
     if (N2CryptoDetect(text.data(), text.size()) != N2CryptoNone) {
-        [self showMessage:@"文件內容已經是密文。" info:@"不會重複加密；如需更換密碼，請先解密。"];
+        [self showMessage:N2L(@"文件內容已經是密文。") info:N2L(@"不會重複加密；如需更換密碼，請先解密。")];
         return;
     }
     [N2PasswordDialog runForWindow:self.window algorithm:alg encrypt:YES completion:^(N2Credential *cred) {
         if (!cred) return;
-        N2RunCryptoJob(self.window, [NSString stringWithFormat:@"%@ 加密中", N2CryptoName(alg)], ^std::string {
+        N2RunCryptoJob(self.window, [NSString stringWithFormat:N2L(@"%@ 加密中"), N2CryptoName(alg)], ^std::string {
             std::string pw = cred.secret;
             std::string out = alg == N2CryptoEXES ? xs::exesEncrypt(text, pw) : xs::aesEncrypt(text, pw);
             std::fill(pw.begin(), pw.end(), '\0');
             return out;
         }, ^(BOOL ok, const std::string &cipher, NSString *err) {
-            if (!ok) { [self showMessage:@"加密失敗，文件沒有變更。" info:@"文字可能超過 64 MiB，或含有無效的字元。"]; return; }
-            if (self.wholeText != text) { [self showMessage:@"加密期間文件被修改，已取消。" info:nil]; return; }
+            if (!ok) { [self showMessage:N2L(@"加密失敗，文件沒有變更。") info:N2L(@"文字可能超過 64 MiB，或含有無效的字元。")]; return; }
+            if (self.wholeText != text) { [self showMessage:N2L(@"加密期間文件被修改，已取消。") info:nil]; return; }
             if (alg == N2CryptoEXES) [self rememberStateBeforeEncryption];   // 存到雲端時的初始逐檔設定
             [self replaceDocument:cipher asBaseline:NO];
             // 新密文：唯讀，存檔時原樣保存；不保留這次的密碼
@@ -119,28 +120,28 @@ static sptr_t SC(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0)
     std::string text = self.wholeText;
     N2CryptoAlgorithm alg = N2CryptoDetect(text.data(), text.size());
     if (alg == N2CryptoNone) {
-        [self showMessage:@"文件內容不是 EXES／AES 密文。" info:@"密文開頭必須是 X60（EXES）或 nb2XSAeSGcMveR1（AES）。"];
+        [self showMessage:N2L(@"文件內容不是 EXES／AES 密文。") info:N2L(@"密文開頭必須是 X60（EXES）或 nb2XSAeSGcMveR1（AES）。")];
         return;
     }
     // 鎖定時以記錄的演算法為準；一般狀態下點錯選單則提示
     if (!doc.isCryptoLocked && requested != alg) {
-        [self showMessage:[NSString stringWithFormat:@"這是 %@ 密文，請改用「%@ 解密」。", N2CryptoName(alg), N2CryptoName(alg)] info:nil];
+        [self showMessage:[NSString stringWithFormat:N2L(@"這是 %@ 密文，請改用「%@ 解密」。"), N2CryptoName(alg), N2CryptoName(alg)] info:nil];
         return;
     }
     BOOL baseline = doc.cryptoState == N2CryptoLockedExternal;   // 開檔密文：解密後視為正常開檔
     [N2PasswordDialog runForWindow:self.window algorithm:alg encrypt:NO completion:^(N2Credential *cred) {
         if (!cred) return;
-        N2RunCryptoJob(self.window, [NSString stringWithFormat:@"%@ 解密中", N2CryptoName(alg)], ^std::string {
+        N2RunCryptoJob(self.window, [NSString stringWithFormat:N2L(@"%@ 解密中"), N2CryptoName(alg)], ^std::string {
             std::string pw = cred.secret;
             std::string out = alg == N2CryptoEXES ? xs::exesDecrypt(text, pw) : xs::aesDecrypt(text, pw);
             std::fill(pw.begin(), pw.end(), '\0');
             return out;
         }, ^(BOOL ok, const std::string &plain, NSString *err) {
             if (!ok) {
-                [self showMessage:@"無法解密。" info:@"密碼（或金鑰檔案、網址內容）不正確，或密文已損毀。文件維持原樣。"];
+                [self showMessage:N2L(@"無法解密。") info:N2L(@"密碼（或金鑰檔案、網址內容）不正確，或密文已損毀。文件維持原樣。")];
                 return;
             }
-            if (self.wholeText != text) { [self showMessage:@"解密期間文件被修改，已取消。" info:nil]; return; }
+            if (self.wholeText != text) { [self showMessage:N2L(@"解密期間文件被修改，已取消。") info:nil]; return; }
             [self replaceDocument:plain asBaseline:baseline];
             doc.cryptoState = baseline ? N2CryptoDecryptedAuto : N2CryptoDecryptedManual;
             doc.cryptoAlgorithm = alg;
@@ -173,17 +174,17 @@ static sptr_t SC(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0)
 - (IBAction)exmd3Hash:(id)sender {
     if (self.doc.isCryptoLocked) { NSBeep(); return; }
     if ([self send:SCI_SELECTIONISRECTANGLE] || [self send:SCI_GETSELECTIONS] > 1) {
-        [self showMessage:@"這個功能不支援矩形選取或多重選取。" info:nil];
+        [self showMessage:N2L(@"這個功能不支援矩形選取或多重選取。") info:nil];
         return;
     }
     NSString *sel = self.selectedText;
-    if (!sel.length) { [self showMessage:@"請先選取要計算雜湊的文字。" info:@"雜湊結果（209 字元）會取代選取的文字，且無法還原成原文。"]; return; }
+    if (!sel.length) { [self showMessage:N2L(@"請先選取要計算雜湊的文字。") info:N2L(@"雜湊結果（209 字元）會取代選取的文字，且無法還原成原文。")]; return; }
     sptr_t a = [self send:SCI_GETSELECTIONSTART], b = [self send:SCI_GETSELECTIONEND];
     std::u16string u(sel.length, 0);
     [sel getCharacters:(unichar *)u.data() range:NSMakeRange(0, sel.length)];
-    N2RunCryptoJob(self.window, @"EX_MD3 雜湊計算中", ^std::string { return xs::exmd3(u); },
+    N2RunCryptoJob(self.window, N2L(@"EX_MD3 雜湊計算中"), ^std::string { return xs::exmd3(u); },
                    ^(BOOL ok, const std::string &hash, NSString *err) {
-        if (!ok) { [self showMessage:@"雜湊計算失敗。" info:nil]; return; }
+        if (!ok) { [self showMessage:N2L(@"雜湊計算失敗。") info:nil]; return; }
         [self send:SCI_SETTARGETSTART w:a];
         [self send:SCI_SETTARGETEND w:b];
         [self send:SCI_REPLACETARGET w:hash.size() l:(sptr_t)hash.data()];
@@ -196,7 +197,7 @@ static sptr_t SC(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0)
 #pragma mark - 人工智慧
 
 - (IBAction)runAI:(id)sender {
-    if (self.doc.isCryptoLocked) { [self showMessage:@"文件目前是密文，請先解密。" info:nil]; return; }
+    if (self.doc.isCryptoLocked) { [self showMessage:N2L(@"文件目前是密文，請先解密。") info:nil]; return; }
     N2AiRunForEditor(self);
 }
 

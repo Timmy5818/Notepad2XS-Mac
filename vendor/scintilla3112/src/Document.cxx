@@ -1807,6 +1807,9 @@ Sci::Position Document::ExtendWordSelect(Sci::Position pos, int delta, bool only
 	return MovePositionOutsideChar(pos, delta, true);
 }
 
+// Notepad2XS（macOS）：加速單字導覽，以空白分隔的整段文字為單位（與 Windows 版的 accelerated navigation 相同）
+bool N2FastWordNavigation = false;
+
 /**
  * Find the start of the next word in either a forward (delta >= 0) or backwards direction
  * (delta < 0).
@@ -1815,6 +1818,47 @@ Sci::Position Document::ExtendWordSelect(Sci::Position pos, int delta, bool only
  * Used by cursor movement by word commands.
  */
 Sci::Position Document::NextWordStart(Sci::Position pos, int delta) const {
+	if (N2FastWordNavigation) {
+		// 以完整字元判斷（中文等多位元組字元不會被切開）
+		const Sci::Position length = LengthNoExcept();
+		if (delta < 0) {
+			bool newLine = false;
+			while (pos > 0) {
+				const CharacterExtracted ce = CharacterBefore(pos);
+				if (WordCharacterClass(ce.character) != CharClassify::ccNewLine) break;
+				pos -= ce.widthBytes;
+				newLine = true;
+			}
+			if (newLine) return pos;                       // 先停在上一行行尾
+			bool text = false;
+			while (pos > 0) {
+				const CharacterExtracted ce = CharacterBefore(pos);
+				const CharClassify::cc c = WordCharacterClass(ce.character);
+				if (c == CharClassify::ccNewLine || (c == CharClassify::ccSpace && text)) break;
+				if (c != CharClassify::ccSpace) text = true;
+				pos -= ce.widthBytes;
+			}
+			return pos;
+		}
+		bool newLine = false;
+		while (pos < length) {
+			const CharacterExtracted ce = CharacterAfter(pos);
+			const CharClassify::cc c = WordCharacterClass(ce.character);
+			if (c != CharClassify::ccNewLine && !(newLine && c == CharClassify::ccSpace)) break;
+			if (c == CharClassify::ccNewLine) newLine = true;
+			pos += ce.widthBytes;
+		}
+		if (newLine) return pos;                           // 跳到下一個有文字的行，略過縮排
+		bool space = false;
+		while (pos < length) {
+			const CharacterExtracted ce = CharacterAfter(pos);
+			const CharClassify::cc c = WordCharacterClass(ce.character);
+			if (c == CharClassify::ccNewLine || (c != CharClassify::ccSpace && space)) break;
+			if (c == CharClassify::ccSpace) space = true;
+			pos += ce.widthBytes;
+		}
+		return pos;
+	}
 	if (delta < 0) {
 		while (pos > 0) {
 			const CharacterExtracted ce = CharacterBefore(pos);

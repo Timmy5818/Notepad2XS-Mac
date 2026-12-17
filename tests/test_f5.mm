@@ -45,6 +45,11 @@ int main() {
 
         CHECK(N2FormatMathAnswer(1234) == "1,234" && N2FormatMathAnswer(10.0 / 3) == "3.33" && N2FormatMathAnswer(0.001) == "0.001000",
               "數學答案格式（整數千分位、小數 2 位、太小改 6 位）");
+        N2MathBase = 1; CHECK(N2FormatMathAnswer(255) == "FFh" && N2FormatMathAnswer(-1) == "FFFFFFFFh" && RunMath("200+55=") == "200+55=FFh" &&
+                              RunMath("200+55=FFh") == "200+55=FFh", "答案進位：十六進位（重複執行不會累加）");
+        N2MathBase = 2; CHECK(N2FormatMathAnswer(5.9) == "101b" && N2FormatMathAnswer(0) == "0b", "答案進位：二進位（取整數部分）");
+        N2MathBase = 3; CHECK(N2FormatMathAnswer(15) == "17o" && N2FormatMathAnswer(1e30) != "0o", "答案進位：八進位、超出範圍改用十進位");
+        N2MathBase = 0;
         CHECK(RunMath("1+2=") == "1+2=3", "數學：單行算式");
         CHECK(RunMath("a=1\nb=3\na+b=") == "a=1\nb=3\na+b=4", "數學：多行變數區塊");
         CHECK(RunMath("1+2=3") == "1+2=3" && RunMath("2*3=999") == "2*3=6", "數學：重複按 F5 只更新答案");

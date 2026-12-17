@@ -60,6 +60,8 @@ typedef struct {
 } N2SortOptions;
 
 NSArray<NSString *> *N2SortLines(NSArray<NSString *> *lines, N2SortOptions opt);
+// 依另外指定的比較內容排序與合併（直欄選取）；keys 與 lines 一一對應
+NSArray<NSString *> *N2SortLinesByKeys(NSArray<NSString *> *lines, NSArray<NSString *> *keys, N2SortOptions opt);
 
 NSArray<NSString *> *N2TrimTrailingWhitespace(NSArray<NSString *> *lines);
 NSArray<NSString *> *N2CompressWhitespace(NSArray<NSString *> *lines);   // 連續空白壓成一個，並去頭尾

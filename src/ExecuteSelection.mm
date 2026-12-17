@@ -1,5 +1,6 @@
 // F5 執行選取（macOS 版）與中文金額
 // 辨識順序與 Windows 版相同：腳本 → SSH → FTP → HTTP(S) → 路徑 → WQL／系統資訊 → SQL → 數學
+#import "Localization.h"
 #import "EditorWindowController.h"
 #import "N2Common.h"
 #import "Document.h"
@@ -278,7 +279,7 @@ static NSString *MarkedBody(NSString *text, NSString *marker) {
     NSString *body = [NSString stringWithFormat:
         @"#!/bin/zsh\ncd %@ 2>/dev/null\n%@\ncode=$?\necho\nif [ $code -eq 0 ]; then echo \"結束代碼：0\"; else echo \"結束代碼：$code（失敗）\"; fi\n"
         @"read -r \"?按 Enter 關閉…\"\n", ShellQuote(self.workingDirectory), command];
-    if (![body writeToFile:runner atomically:YES encoding:NSUTF8StringEncoding error:nil]) { [self fail:@"無法建立執行檔，請檢查磁碟空間。"]; return; }
+    if (![body writeToFile:runner atomically:YES encoding:NSUTF8StringEncoding error:nil]) { [self fail:N2L(@"無法建立執行檔，請檢查磁碟空間。")]; return; }
     [NSFileManager.defaultManager setAttributes:@{NSFilePosixPermissions: @0700} ofItemAtPath:runner error:nil];
     NSURL *terminal = [NSWorkspace.sharedWorkspace URLForApplicationWithBundleIdentifier:@"com.apple.Terminal"];
     [NSWorkspace.sharedWorkspace openURLs:@[[NSURL fileURLWithPath:runner]] withApplicationAtURL:terminal
@@ -288,7 +289,7 @@ static NSString *MarkedBody(NSString *text, NSString *marker) {
 - (void)runScript:(NSString *)body interpreter:(NSString *)interp args:(NSString *)args ext:(NSString *)ext {
     NSString *script = [N2LogsDirectory() stringByAppendingPathComponent:RandomName(ext)];
     NSString *normalized = [[body stringByReplacingOccurrencesOfString:@"\r\n" withString:@"\n"] stringByReplacingOccurrencesOfString:@"\r" withString:@"\n"];
-    if (![normalized writeToFile:script atomically:YES encoding:NSUTF8StringEncoding error:nil]) { [self fail:@"無法寫入腳本檔。"]; return; }
+    if (![normalized writeToFile:script atomically:YES encoding:NSUTF8StringEncoding error:nil]) { [self fail:N2L(@"無法寫入腳本檔。")]; return; }
     [self runInTerminal:[NSString stringWithFormat:@"%@ %@ %@", ShellQuote(interp), args, ShellQuote(script)]];
 }
 
@@ -301,7 +302,7 @@ static NSString *MarkedBody(NSString *text, NSString *marker) {
         t.arguments = @[@"-q", @"-sS", @"-L", @"--max-redirs", @"10", @"--max-time", @"120", @"-w", @"\n\u001F%{http_code}", @"--", url];
         NSPipe *out = [NSPipe pipe], *err = [NSPipe pipe];
         t.standardOutput = out; t.standardError = err; t.standardInput = NSFileHandle.fileHandleWithNullDevice;
-        NSMutableString *text = [NSMutableString stringWithFormat:@"URL：%@\n時間：%@\n", url, [NSDate.date descriptionWithLocale:NSLocale.currentLocale]];
+        NSMutableString *text = [NSMutableString stringWithFormat:N2L(@"URL：%@\n時間：%@\n"), url, [NSDate.date descriptionWithLocale:NSLocale.currentLocale]];
         if ([t launchAndReturnError:nil]) {
             __block NSData *errData = nil;
             dispatch_group_t g = dispatch_group_create();
@@ -314,9 +315,9 @@ static NSString *MarkedBody(NSString *text, NSString *marker) {
             NSRange m = [d rangeOfData:marker options:NSDataSearchBackwards range:NSMakeRange(0, d.length)];
             NSData *body = m.location == NSNotFound ? d : [d subdataWithRange:NSMakeRange(0, m.location)];
             NSString *status = m.location == NSNotFound ? @"?" : [[NSString alloc] initWithData:[d subdataWithRange:NSMakeRange(NSMaxRange(m), d.length - NSMaxRange(m))] encoding:NSUTF8StringEncoding];
-            [text appendFormat:@"HTTP 狀態碼：%@\ncurl 結束碼：%d\n", status, t.terminationStatus];
+            [text appendFormat:N2L(@"HTTP 狀態碼：%@\ncurl 結束碼：%d\n"), status, t.terminationStatus];
             NSString *e = [[NSString alloc] initWithData:errData encoding:NSUTF8StringEncoding];
-            if (e.length) [text appendFormat:@"錯誤：%@", e];
+            if (e.length) [text appendFormat:N2L(@"錯誤：%@"), e];
             [text appendString:@"\n----------------------------------------\n"];
             NSString *bodyText = [[NSString alloc] initWithData:body encoding:NSUTF8StringEncoding];
             if (bodyText) [text appendString:bodyText];
@@ -325,7 +326,7 @@ static NSString *MarkedBody(NSString *text, NSString *marker) {
                 for (NSUInteger i = 0; i < body.length; i++) [text appendFormat:@"%02X%@", b[i], (i % 32 == 31) ? @"\n" : @" "];
             }
         } else {
-            [text appendString:@"無法執行 /usr/bin/curl。\n"];
+            [text appendString:N2L(@"無法執行 /usr/bin/curl。\n")];
         }
         [text writeToFile:log atomically:YES encoding:NSUTF8StringEncoding error:nil];
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -357,7 +358,7 @@ static NSString *MarkedBody(NSString *text, NSString *marker) {
 - (void)openPath:(NSString *)path {
     NSString *full = path.stringByExpandingTildeInPath.stringByStandardizingPath;
     BOOL dir = NO;
-    if (![NSFileManager.defaultManager fileExistsAtPath:full isDirectory:&dir]) { [self fail:[NSString stringWithFormat:@"找不到這個路徑：%@", full]]; return; }
+    if (![NSFileManager.defaultManager fileExistsAtPath:full isDirectory:&dir]) { [self fail:[NSString stringWithFormat:N2L(@"找不到這個路徑：%@"), full]]; return; }
     if (dir) [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:full isDirectory:YES]];   // 資料夾交給 Finder
     else [NSDocumentController.sharedDocumentController openDocumentWithContentsOfURL:[NSURL fileURLWithPath:full] display:YES
                                                                     completionHandler:^(NSDocument *d, BOOL a, NSError *e) { if (e) [NSApp presentError:e]; }];
@@ -373,7 +374,7 @@ static NSString *SelectedPosixPath(NSString *text) {
 }
 
 - (IBAction)executeSelection:(id)sender {
-    if ([self send:SCI_SELECTIONISRECTANGLE] || [self send:SCI_GETSELECTIONS] != 1) { [self fail:@"執行選取不支援矩形或多重選取，請使用單一連續選取範圍。"]; return; }
+    if ([self send:SCI_SELECTIONISRECTANGLE] || [self send:SCI_GETSELECTIONS] != 1) { [self fail:N2L(@"執行選取不支援矩形或多重選取，請使用單一連續選取範圍。")]; return; }
     BOOL hasSelection = [self send:SCI_GETSELECTIONEND] > [self send:SCI_GETSELECTIONSTART];
     NSString *text = self.selectedText;
     if (!hasSelection) {
@@ -384,14 +385,14 @@ static NSString *SelectedPosixPath(NSString *text) {
     std::u16string u = N2ToU16(text);
     try {
         if (MarkedBody(text, @"[DOSCMD]") || MarkedBody(text, @"[VBSCRIPT]")) {
-            [self showExecError:@"macOS 無法執行 Windows Batch／VBScript。" info:@"可改用 [SHCMD]（zsh 指令）或 [JAVASCRIPT]（macOS JavaScript for Automation）。"];
+            [self showExecError:N2L(@"macOS 無法執行 Windows Batch／VBScript。") info:N2L(@"可改用 [SHCMD]（zsh 指令）或 [JAVASCRIPT]（macOS JavaScript for Automation）。")];
             return;
         }
         if (NSString *b = MarkedBody(text, @"[SHCMD]")) { [self runScript:b interpreter:@"/bin/zsh" args:@"" ext:@".zsh"]; return; }
         if (NSString *b = MarkedBody(text, @"[PSCMD]")) {
             NSString *pwsh = nil;
             for (NSString *p in @[@"/usr/local/bin/pwsh", @"/opt/homebrew/bin/pwsh"]) if ([NSFileManager.defaultManager isExecutableFileAtPath:p]) pwsh = p;
-            if (!pwsh) { [self showExecError:@"找不到 PowerShell（pwsh）。" info:@"macOS 沒有內建 PowerShell；安裝 PowerShell 7 後即可使用 [PSCMD]。"]; return; }
+            if (!pwsh) { [self showExecError:N2L(@"找不到 PowerShell（pwsh）。") info:N2L(@"macOS 沒有內建 PowerShell；安裝 PowerShell 7 後即可使用 [PSCMD]。")]; return; }
             [self runScript:b interpreter:pwsh args:@"-NoLogo -NoProfile -File" ext:@".ps1"];
             return;
         }
@@ -408,33 +409,33 @@ static NSString *SelectedPosixPath(NSString *text) {
         }
         if (auto ftp = xs::selectedFtpUrl(u)) {
             NSURL *url = [NSURL URLWithString:N2FromU16(ftp->url)];
-            if (!url || ![NSWorkspace.sharedWorkspace openURL:url]) [self fail:@"無法開啟 FTP 網址。"];
+            if (!url || ![NSWorkspace.sharedWorkspace openURL:url]) [self fail:N2L(@"無法開啟 FTP 網址。")];
             return;
         }
         std::u16string web = xs::selectedUrl(u);
         if (!web.empty()) { [self runCurl:N2FromU16(web)]; return; }
         if (NSString *p = SelectedPosixPath(text)) { [self openPath:p]; return; }
         if (MarkedBody(text, @"[WQL]")) {
-            [self showExecError:@"macOS 沒有 WMI，無法執行 WQL。" info:@"可改用 [SYSINFO]，第二行填 system_profiler 的資料類型，例如：\n[SYSINFO]\nSPHardwareDataType"];
+            [self showExecError:N2L(@"macOS 沒有 WMI，無法執行 WQL。") info:N2L(@"可改用 [SYSINFO]，第二行填 system_profiler 的資料類型，例如：\n[SYSINFO]\nSPHardwareDataType")];
             return;
         }
         if (NSString *b = MarkedBody(text, @"[SYSINFO]")) {
             NSString *type = [b stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
             if (!type.length) type = @"SPHardwareDataType";
-            if ([type rangeOfCharacterFromSet:NSCharacterSet.alphanumericCharacterSet.invertedSet].location != NSNotFound) { [self fail:@"資料類型只能包含英文與數字，例如 SPSoftwareDataType。"]; return; }
-            [self showReportInBackground:^{ return RunSysInfo(type); } title:@"正在查詢系統資訊…"];
+            if ([type rangeOfCharacterFromSet:NSCharacterSet.alphanumericCharacterSet.invertedSet].location != NSNotFound) { [self fail:N2L(@"資料類型只能包含英文與數字，例如 SPSoftwareDataType。")]; return; }
+            [self showReportInBackground:^{ return RunSysInfo(type); } title:N2L(@"正在查詢系統資訊…")];
             return;
         }
         if ([[text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] hasPrefix:@"[DB"]) {
             xs::SqlSelection sel = xs::parseSqlSelection(u);
-            void (^go)(void) = ^{ [self showReportInBackground:^{ return RunSql(sel); } title:@"正在執行 SQL…"]; };
+            void (^go)(void) = ^{ [self showReportInBackground:^{ return RunSql(sel); } title:N2L(@"正在執行 SQL…")]; };
             if (xs::sqlNeedsWhereConfirmation(sel.statement)) {
                 NSAlert *a = [NSAlert new];
-                a.messageText = @"UPDATE／DELETE 沒有 WHERE 條件";
-                a.informativeText = [NSString stringWithFormat:@"可能會修改或刪除整張資料表。\n資料來源：%@\n確定要執行嗎？", N2FromU16(sel.dsn)];
+                a.messageText = N2L(@"UPDATE／DELETE 沒有 WHERE 條件");
+                a.informativeText = [NSString stringWithFormat:N2L(@"可能會修改或刪除整張資料表。\n資料來源：%@\n確定要執行嗎？"), N2FromU16(sel.dsn)];
                 a.alertStyle = NSAlertStyleCritical;
-                [a addButtonWithTitle:@"取消"];
-                [a addButtonWithTitle:@"確定執行"];
+                [a addButtonWithTitle:N2L(@"取消")];
+                [a addButtonWithTitle:N2L(@"確定執行")];
                 [a beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) { if (r == NSAlertSecondButtonReturn) go(); }];
             } else go();
             return;
@@ -452,7 +453,7 @@ static NSString *SelectedPosixPath(NSString *text) {
 #pragma mark - 數學運算後備
 
 - (void)runMathFallback:(BOOL)hasSelection {
-    if ([self send:SCI_GETREADONLY] || self.doc.isCryptoLocked) { [self fail:@"目前文件為唯讀或受保護狀態，不能寫入數學答案。"]; return; }
+    if ([self send:SCI_GETREADONLY] || self.doc.isCryptoLocked) { [self fail:N2L(@"目前文件為唯讀或受保護狀態，不能寫入數學答案。")]; return; }
     sptr_t a = [self send:SCI_GETSELECTIONSTART], b = [self send:SCI_GETSELECTIONEND];
     sptr_t first = [self send:SCI_LINEFROMPOSITION w:hasSelection ? a : [self send:SCI_GETCURRENTPOS]];
     sptr_t last = hasSelection ? [self send:SCI_LINEFROMPOSITION w:b > a ? b - 1 : b] : first;
@@ -467,17 +468,17 @@ static NSString *SelectedPosixPath(NSString *text) {
         auto r = xs::evaluateMathBlockLine(bytes, (size_t)ls, ctx, N2EvaluateMath);
         if (r.state == xs::MathBlockLineState::Error) {
             NSString *why = r.error == xs::MathBlockLineError::UnknownVariable
-                ? [NSString stringWithFormat:@"第 %ld 行使用了尚未宣告的變數「%s」。", (long)line + 1, r.identifier.c_str()]
-                : [NSString stringWithFormat:@"第 %ld 行無法計算。", (long)line + 1];
-            [self showExecError:@"數學運算失敗，文件沒有修改。" info:why];
+                ? [NSString stringWithFormat:N2L(@"第 %ld 行使用了尚未宣告的變數「%s」。"), (long)line + 1, r.identifier.c_str()]
+                : [NSString stringWithFormat:N2L(@"第 %ld 行無法計算。"), (long)line + 1];
+            [self showExecError:N2L(@"數學運算失敗，文件沒有修改。") info:why];
             return;
         }
         if (r.state == xs::MathBlockLineState::Assignment) assignments++;
         if (r.edit) edits.push_back({(sptr_t)r.edit->start, (sptr_t)r.edit->end, r.edit->replacement});
     }
     if (edits.empty()) {
-        [self showExecError:assignments ? @"只有變數指定，沒有要輸出答案的算式。" : @"沒有可計算的算式。"
-                     info:@"例如輸入「1+2=」或多行「a=1、b=3、a+b=」後按 F5。"];
+        [self showExecError:assignments ? N2L(@"只有變數指定，沒有要輸出答案的算式。") : N2L(@"沒有可計算的算式。")
+                     info:N2L(@"例如輸入「1+2=」或多行「a=1、b=3、a+b=」後按 F5。")];
         return;
     }
     // 由後往前套用，位置才不會位移；整批是一個復原步驟
@@ -494,15 +495,15 @@ static NSString *SelectedPosixPath(NSString *text) {
 
 - (void)convertMoney:(xs::MoneyStyle)style {
     if ([self send:SCI_GETREADONLY] || self.doc.isCryptoLocked) { NSBeep(); return; }
-    if ([self send:SCI_SELECTIONISRECTANGLE] || [self send:SCI_GETSELECTIONS] != 1) { [self fail:@"請使用單一連續選取範圍。"]; return; }
+    if ([self send:SCI_SELECTIONISRECTANGLE] || [self send:SCI_GETSELECTIONS] != 1) { [self fail:N2L(@"請使用單一連續選取範圍。")]; return; }
     sptr_t a = [self send:SCI_GETSELECTIONSTART], b = [self send:SCI_GETSELECTIONEND];
-    if (b <= a) { [self fail:@"請先選取金額（每行一個）。"]; return; }
-    if (b - a > 1024 * 1024) { [self fail:@"一次最多選取 1 MiB。"]; return; }
+    if (b <= a) { [self fail:N2L(@"請先選取金額（每行一個）。")]; return; }
+    if (b - a > 1024 * 1024) { [self fail:N2L(@"一次最多選取 1 MiB。")]; return; }
     NSString *sel = self.selectedText;
     NSData *w32 = [sel dataUsingEncoding:NSUTF32LittleEndianStringEncoding];
     std::wstring input((const wchar_t *)w32.bytes, w32.length / sizeof(wchar_t));
     auto result = xs::convertMoney(input, style);
-    if (result.converted == 0) { [self showExecError:@"選取範圍裡沒有可轉換的金額，文件沒有修改。" info:@"接受半形數字、千分位與最多兩位小數，例如 1,500 或 200.50。"]; return; }
+    if (result.converted == 0) { [self showExecError:N2L(@"選取範圍裡沒有可轉換的金額，文件沒有修改。") info:N2L(@"接受半形數字、千分位與最多兩位小數，例如 1,500 或 200.50。")]; return; }
     NSString *out = [[NSString alloc] initWithBytes:result.text.data() length:result.text.size() * sizeof(wchar_t) encoding:NSUTF32LittleEndianStringEncoding];
     std::string bytes = out.UTF8String;
     [self send:SCI_BEGINUNDOACTION];
@@ -511,7 +512,7 @@ static NSString *SelectedPosixPath(NSString *text) {
     [self send:SCI_REPLACETARGET w:bytes.size() l:(sptr_t)bytes.data()];
     [self send:SCI_ENDUNDOACTION];
     [self send:SCI_SETSEL w:a l:a + (sptr_t)bytes.size()];
-    if (result.skipped) [self showMessage:[NSString stringWithFormat:@"已轉換 %zu 行，略過 %zu 行無效內容。", result.converted, result.skipped] info:nil];
+    if (result.skipped) [self showMessage:[NSString stringWithFormat:N2L(@"已轉換 %zu 行，略過 %zu 行無效內容。"), result.converted, result.skipped] info:nil];
 }
 
 - (IBAction)moneyCommon:(id)sender { [self convertMoney:xs::MoneyStyle::common]; }

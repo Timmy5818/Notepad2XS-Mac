@@ -1,6 +1,9 @@
 // 進階編輯指令：換行轉換、括號與引號、標籤、對齊行；正規表示式引擎（Boost.Regex）在實際編輯區的搜尋與取代；文字畫轉換
 #import <Cocoa/Cocoa.h>
 #import "ScintillaView.h"
+#include "StyleSchemeCore.h"
+#include "CommandLineCore.h"
+extern bool N2FastWordNavigation;
 #include "BoostRegexSearch.h"
 #include "EditorExtrasCore.h"
 #include "ImageTextCore.h"
@@ -77,6 +80,47 @@ int main() {
         Check(art == u"黑黑　　\n黑黑　　", "圖片轉文字畫：暗部用密集字");
         o.invert = true;
         Check(render(img, o, {{u"　", 0}, {u"黑", 0.8}}, u"\n") == u"　　黑黑\n　　黑黑", "明暗反轉");
+
+        // 語法配色字串與配色檔
+        {
+            using namespace xs::scheme;
+            xs::scheme::Style st = parse("font:Courier New; size:+2; BOLD; fore:#12aBcD; back:#zzz; unknown:1; eolfilled; alpha:300");
+            Check(st.font == "Courier New" && st.bold && !st.italic && st.fore == 0xCDAB12 && !st.back && st.eolFilled && st.alpha == 255, "解析樣式字串（略過錯誤項目）");
+            Check(format(st) == "font:Courier New; size:+2; bold; fore:#12ABCD; eolfilled; alpha:255" && format(parse(format(st))) == format(st), "樣式字串往返");
+            Check(parse("fore:#00007F,bold").bold && parse("fore:#00007F,bold").fore == 0x7F0000, "Windows 版用逗號分隔的配置");
+            Check(resolveSize("+2", 13) == 15 && resolveSize("10", 13) == 10 && resolveSize("", 13) == 13 && resolveSize("-99", 13) == 4, "相對大小");
+            auto ini = parseIni("\xEF\xBB\xBF; c\r\n[A B]\r\nx = 1=2\r\n\r\n[C]\ny=\n");
+            Check(ini.size() == 2 && ini[0].first == "A B" && ini[0].second[0].second == "1=2" && ini[1].second[0].second.empty() && parseIni(formatIni(ini)) == ini, "配色檔往返");
+            auto ext = parseExtensions(".C; cpp,*.h ; cpp");
+            Check(ext == std::vector<std::string>{"c", "cpp", "h"}, "副檔名清單");
+        }
+        // 命令列
+        {
+            using namespace xs::cmdline;
+            auto o1 = parse({"-g", "10,5", "/tmp/a b.txt", "-e", "UTF-8", "--lf", "-ApplePersistenceIgnoreState", "YES", "-o", "--", "-x"});
+            Check(o1.error.empty() && o1.hasGoto && o1.line == 10 && o1.column == 5 && o1.encoding == "utf8" && o1.eol == 2 && o1.onTop &&
+                  o1.files == std::vector<std::string>{"/tmp/a b.txt", "-x"} && o1.language.empty(), "參數、路徑與 -- 之後的檔名");
+            auto o2 = parse({"-g", "-1", "-m-r", "a.b", "--goto=3", "-p", "0,0,800,600", "-z", "notepad.exe"});
+            Check(o2.error.empty() && o2.line == 3 && o2.matchLast && o2.matchRegex && !o2.matchEscapes && o2.match == "a.b" && o2.hasFrame && o2.files.empty(), "尋找、視窗位置、略過參數");
+            Check(!parse({"-g", "x"}).error.empty() && !parse({"-g"}).error.empty() && !parse({"--nope"}).error.empty() && !parse({"-e", "klingon"}).error.empty() && !parse({"-g", "0"}).error.empty(), "錯誤的參數會回報");
+            Check(parse({}).empty() && parse({"-NSDocumentRevisionsDebugMode", "YES"}).empty() && !parse({"-c"}).empty(), "系統參數不算要求");
+            Check(unescape("a\\n\\x41\\\\") == "a\nA\\", "反斜線符號");
+        }
+        // 加速單字導覽
+        {
+            Set("foo(bar).baz  中文。字 end\n    next\n\nlast");
+            const auto walk = [&](unsigned message, sptr_t from) {
+                std::string r; S(SCI_GOTOPOS, from);
+                for (int i = 0; i < 12; i++) { sptr_t before = S(SCI_GETCURRENTPOS); S(message); sptr_t now = S(SCI_GETCURRENTPOS); if (now == before) break; r += std::to_string(now) + " "; }
+                return r;
+            };
+            const std::string normal = walk(SCI_WORDRIGHT, 0);
+            N2FastWordNavigation = true;
+            const std::string right = walk(SCI_WORDRIGHT, 0), left = walk(SCI_WORDLEFT, S(SCI_GETLENGTH));
+            N2FastWordNavigation = false;
+            Check(right == "14 27 30 35 39 41 45 " && left == "41 39 35 31 30 27 14 0 ", "以空白分隔的整段移動（中文不會被切開）");
+            Check(normal != right && walk(SCI_WORDRIGHT, 0) == normal, "關閉後恢復原本的單字移動");
+        }
 
         printf(fails ? "失敗 %d 項\n" : "全部通過（%d 項）\n", fails ? fails : passes);
         return fails ? 1 : 0;

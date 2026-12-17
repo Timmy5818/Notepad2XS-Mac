@@ -203,6 +203,11 @@ static NSString *KP(NSString *key) { return [@"values." stringByAppendingString:
     [self check:@"失去焦點時儲存（已有檔案的文件）" key:N2KeySaveOnFocusLoss at:180 in:x];
     [self check:@"自動關閉 HTML/XML 標籤" key:N2KeyAutoCloseTags at:154 in:x];
     [self check:@"按滑鼠右鍵時移動文字游標" key:N2KeyRightClickCaret at:128 in:x];
+    [self check:@"加速用 ⌥＋方向鍵移動（以空白分隔的整段為單位）" key:N2KeyFastWordNavigation at:102 in:x];
+    [self check:@"最小化時把整個程式縮到選單列" key:N2KeyMinimizeToMenuBar at:76 in:x];
+    [self label:@"⌘／⌃＋滾輪：" at:NSMakeRect(0, 44, 186, 20) in:x];
+    [self popup:@[@[N2L(@"一般捲動"), @(N2WheelNormal)], @[N2L(@"整頁捲動"), @(N2WheelPage)], @[N2L(@"縮放文字"), @(N2WheelZoom)]]
+            key:N2KeyWheelMode at:NSMakeRect(192, 39, 300, 26) in:x];
 }
 
 - (void)languageChanged:(NSPopUpButton *)sender {

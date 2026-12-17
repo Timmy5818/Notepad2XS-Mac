@@ -94,6 +94,7 @@
 }
 
 - (NSString *)replaceString { return _replaceField.stringValue ?: @""; }
+- (void)setReplaceString:(NSString *)s { _replaceField.stringValue = s ?: @""; }
 - (void)replaceNext { [self replaceClicked:nil]; }
 - (NSString *)findString { return _findField.stringValue ?: @""; }
 - (void)setFindString:(NSString *)s { _findField.stringValue = s ?: @""; }

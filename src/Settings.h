@@ -19,6 +19,7 @@ extern NSString *const N2KeyFontName, *const N2KeyFontSize, *const N2KeyWordWrap
 
 @interface N2Settings : NSObject
 + (void)registerDefaults;
+@property (class, nonatomic, readonly) NSArray<NSString *> *allKeys;   // 所有偏好設定鍵（不含雲端、人工智慧、分頁紀錄）
 
 @property (class, nonatomic, copy) NSString *fontName;
 @property (class, nonatomic) CGFloat fontSize;

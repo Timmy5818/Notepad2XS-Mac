@@ -27,3 +27,12 @@ enum { N2IndicatorSameText = 8 };
 int N2SyntaxResourceForLanguage(NSString *langID);
 // resource 找不到對應時回傳 nil；同一個資源對應多種語言時，優先選與檔名相符的語言
 NSString *N2LanguageForSyntaxResource(int resource, NSString *fileName);
+
+// ---- 自訂語法配色 ----
+// 語言的可改樣式：@[配色檔名稱, 顯示名稱]；"text" 是所有語言共用的預設配置（含第二組）
+NSArray<NSArray<NSString *> *> *N2SchemeGroups(NSString *langID);
+NSString *N2SchemeDefault(NSString *langID, NSString *key);       // 內建外觀的樣式字串
+NSString *N2SchemeDefaultExtensions(NSString *langID);
+void N2SchemeSetPreview(NSDictionary *styles, NSDictionary *extensions);   // nil＝結束預覽
+NSString *N2SchemeExport(NSDictionary *styles, NSDictionary *extensions);  // 與 Windows 版相同格式的配色檔
+NSInteger N2SchemeImport(NSString *text, NSMutableDictionary *styles, NSMutableDictionary *extensions);   // 回傳讀到的樣式數

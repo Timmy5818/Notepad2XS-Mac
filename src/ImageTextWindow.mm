@@ -146,7 +146,7 @@ static N2ImageTextWindow *gWindow;
     [_thumb setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     auto label = [](NSString *zh) { return [NSTextField labelWithString:N2L(zh)]; };
     NSStackView *left = [NSStackView stackViewWithViews:@[pick, _thumb,
-        [self row:@[label(@"字元寬度："), _width]], [self row:@[label(@"寬"), _columns, label(@"高"), _rows]], _keep, _invert, label(@"使用字元："), _chars, reset]];
+        [self row:@[label(N2L(@"字元寬度：")), _width]], [self row:@[label(N2L(@"寬")), _columns, label(N2L(@"高")), _rows]], _keep, _invert, label(N2L(@"使用字元：")), _chars, reset]];
     left.orientation = NSUserInterfaceLayoutOrientationVertical;
     left.alignment = NSLayoutAttributeLeading;
     left.spacing = 8;

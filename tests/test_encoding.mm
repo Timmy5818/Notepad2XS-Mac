@@ -1,6 +1,7 @@
 // 編碼判斷／轉換測試：./tests/run_tests.sh
 #import <Foundation/Foundation.h>
 #import "TextEncoding.h"
+NSString *N2L(NSString *s) { return s; }   // 測試不載入翻譯表
 #include "Scintilla.h"
 
 static int fails = 0;

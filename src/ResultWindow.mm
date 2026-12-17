@@ -1,3 +1,4 @@
+#import "Localization.h"
 #import "ResultWindow.h"
 #import "N2Common.h"
 #include <memory>
@@ -65,7 +66,7 @@ static NSMutableSet *gResultWindows;
 - (void)build {
     NSView *v = self.window.contentView;
     const xs::SqlReport &r = *_report;
-    _header = [NSTextField wrappingLabelWithString:[NSString stringWithFormat:@"%@：%@　　開始：%@　　狀態：%@　　耗時：%lld ms　　讀取：%llu 筆",
+    _header = [NSTextField wrappingLabelWithString:[NSString stringWithFormat:N2L(@"%@：%@　　開始：%@　　狀態：%@　　耗時：%lld ms　　讀取：%llu 筆"),
         N2FromU16(r.sourceLabel), N2FromU16(r.dsn), N2FromU16(r.started), N2FromUTF8(xs::sqlStatusName(r.status)), (long long)r.elapsedMs, (unsigned long long)r.rowCount]];
     _header.frame = NSMakeRect(16, 566, 868, 20);
     _header.autoresizingMask = NSViewWidthSizable | NSViewMinYMargin;
@@ -75,14 +76,14 @@ static NSMutableSet *gResultWindows;
     _sets.autoresizingMask = NSViewMinYMargin;
     for (size_t i = 0; i < r.sets.size(); i++) {
         const auto &s = r.sets[i];
-        [_sets addItemWithTitle:s.table ? [NSString stringWithFormat:@"結果集 %zu（%zu 列）", i + 1, s.rows.size()]
-                                        : [NSString stringWithFormat:@"結果 %zu（影響 %lld 筆）", i + 1, (long long)s.affected.value_or(0)]];
+        [_sets addItemWithTitle:s.table ? [NSString stringWithFormat:N2L(@"結果集 %zu（%zu 列）"), i + 1, s.rows.size()]
+                                        : [NSString stringWithFormat:N2L(@"結果 %zu（影響 %lld 筆）"), i + 1, (long long)s.affected.value_or(0)]];
     }
-    if (r.sets.empty()) [_sets addItemWithTitle:@"（沒有結果）"];
+    if (r.sets.empty()) [_sets addItemWithTitle:N2L(@"（沒有結果）")];
     _sets.target = self; _sets.action = @selector(setChanged:);
     [v addSubview:_sets];
     _search = [[NSSearchField alloc] initWithFrame:NSMakeRect(262, 534, 260, 22)];
-    _search.placeholderString = @"篩選（任一欄位包含）";
+    _search.placeholderString = N2L(@"篩選（任一欄位包含）");
     _search.delegate = self;
     _search.autoresizingMask = NSViewMinYMargin;
     [v addSubview:_search];
@@ -115,7 +116,7 @@ static NSMutableSet *gResultWindows;
     ns.documentView = _notes;
     [v addSubview:ns];
 
-    NSArray *buttons = @[@[@"拷貝選取列", @"copyRows:"], @[@"拷貝完整記錄", @"copyAll:"], @[@"匯出…", @"exportReport:"]];
+    NSArray *buttons = @[@[N2L(@"拷貝選取列"), @"copyRows:"], @[N2L(@"拷貝完整記錄"), @"copyAll:"], @[N2L(@"匯出…"), @"exportReport:"]];
     CGFloat x = 16;
     for (NSArray *b in buttons) {
         NSButton *btn = [NSButton buttonWithTitle:b[0] target:self action:NSSelectorFromString(b[1])];
@@ -180,8 +181,8 @@ static NSMutableSet *gResultWindows;
     }
     [_table reloadData];
     if (!s) _status.stringValue = @"";
-    else if (!s->table) _status.stringValue = [NSString stringWithFormat:@"異動指令：影響 %lld 筆", (long long)s->affected.value_or(0)];
-    else _status.stringValue = [NSString stringWithFormat:@"顯示 %zu / %zu 列（雙擊儲存格看完整內容；點欄名排序）", _rows.size(), s->rows.size()];
+    else if (!s->table) _status.stringValue = [NSString stringWithFormat:N2L(@"異動指令：影響 %lld 筆"), (long long)s->affected.value_or(0)];
+    else _status.stringValue = [NSString stringWithFormat:N2L(@"顯示 %zu / %zu 列（雙擊儲存格看完整內容；點欄名排序）"), _rows.size(), s->rows.size()];
 }
 
 - (void)controlTextDidChange:(NSNotification *)n { [self refilter]; }
@@ -204,7 +205,7 @@ static NSMutableSet *gResultWindows;
     tv.string = full;
     sv.documentView = tv;
     a.accessoryView = sv;
-    [a addButtonWithTitle:@"關閉"];
+    [a addButtonWithTitle:N2L(@"關閉")];
     [a beginSheetModalForWindow:self.window completionHandler:nil];
 }
 
@@ -244,7 +245,7 @@ static NSString *Delimited(NSString *s, NSString *sep) {
 - (void)exportReport:(id)sender {
     NSSavePanel *p = [NSSavePanel savePanel];
     NSPopUpButton *fmt = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(0, 0, 260, 26) pullsDown:NO];
-    [fmt addItemsWithTitles:@[@"CSV（目前表格）", @"TSV（目前表格）", @"HTML（完整記錄）", @"TXT（完整記錄）"]];
+    [fmt addItemsWithTitles:@[N2L(@"CSV（目前表格）"), N2L(@"TSV（目前表格）"), N2L(@"HTML（完整記錄）"), N2L(@"TXT（完整記錄）")]];
     NSArray *exts = @[@"csv", @"tsv", @"html", @"txt"];
     NSString *prefix = N2FromU16(_report->exportPrefix);
     unsigned rnd = arc4random_uniform(900000000) + 100000000;

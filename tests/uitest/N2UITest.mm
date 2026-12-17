@@ -207,7 +207,8 @@ static NSAlert *AttachedAlert(void) {
 }
 
 static void PressAlert(NSInteger index) {
-    NSWindow *sheet = NSApp.modalWindow ?: DocWindow().attachedSheet;
+    NSWindow *sheet = NSApp.modalWindow ?: DocWindow().attachedSheet ?: FrontWindow();
+    if (!sheet.contentView) { Out(@"alert: 沒有對話框"); return; }
     NSMutableArray<NSButton *> *buttons = [NSMutableArray array];
     NSMutableArray *stack = [NSMutableArray arrayWithObject:sheet.contentView];
     while (stack.count) {
@@ -671,6 +672,57 @@ static void Exec(NSString *line) {
             if (![t respondsToSelector:sel]) { Out(@"do: 沒有 %@", NSStringFromSelector(sel)); return; }
             ((void (*)(id, SEL, id))objc_msgSend)(t, sel, it);
         });
+        delay = 0.5;
+    } else if ([cmd isEqualToString:@"outline"]) {
+        // outline <列|標題>：在最前面視窗的階層清單選取一列（先全部展開）
+        NSMutableArray *stack = [NSMutableArray arrayWithObject:FrontWindow().contentView];
+        NSOutlineView *ov = nil;
+        while (stack.count && !ov) {
+            NSView *v = stack.firstObject; [stack removeObjectAtIndex:0];
+            if ([v isKindOfClass:NSOutlineView.class]) ov = (NSOutlineView *)v;
+            [stack addObjectsFromArray:v.subviews];
+        }
+        [ov expandItem:nil expandChildren:YES];
+        NSInteger found = -1;
+        // 「語言>樣式」：先找語言，再往下找樣式
+        NSUInteger part = 0;
+        NSArray *want = [rest componentsSeparatedByString:@">"];
+        for (NSInteger r = 0; r < ov.numberOfRows && part < want.count; r++) {
+            id title = [[ov itemAtRow:r] valueForKey:@"title"];
+            if ([title isEqual:want[part]]) { found = r; part++; }
+        }
+        if (part < want.count) Out(@"outline: 找不到「%@」", rest);
+        else { [ov selectRowIndexes:[NSIndexSet indexSetWithIndex:(NSUInteger)found] byExtendingSelection:NO]; [ov scrollRowToVisible:found]; Out(@"outline: %@（第 %ld 列）", rest, (long)found); }
+        delay = 0.2;
+    } else if ([cmd isEqualToString:@"schemefile"]) {
+        // schemefile import|export <路徑>：自訂配置視窗的匯入／匯出（略過檔案面板）
+        id wc = FrontWindow().windowController;
+        if ([parts[1] isEqualToString:@"import"]) ((void (*)(id, SEL, NSURL *))objc_msgSend)(wc, NSSelectorFromString(@"importFile:"), [NSURL fileURLWithPath:parts[2]]);
+        else [((NSString * (*)(id, SEL))objc_msgSend)(wc, NSSelectorFromString(@"schemeText")) writeToFile:parts[2] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        delay = 0.5;
+    } else if ([cmd isEqualToString:@"appstate"]) {
+        Out(@"appstate: 隱藏=%d Dock=%d 可見視窗=%lu", NSApp.isHidden, NSApp.activationPolicy == NSApplicationActivationPolicyRegular,
+            (unsigned long)[NSApp.windows filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSWindow *x, id b) {
+                return x.isVisible && [x.windowController isKindOfClass:EditorWindowController.class]; }]].count);
+        delay = 0.05;
+    } else if ([cmd isEqualToString:@"statusitem"]) {
+        ((void (*)(id, SEL))objc_msgSend)(NSClassFromString(@"N2MenuBarTarget"), NSSelectorFromString(@"restore"));
+        delay = 1.0;
+    } else if ([cmd isEqualToString:@"frame"]) {
+        if (parts.count > 4) [DocWindow() setFrame:NSMakeRect([parts[1] doubleValue], [parts[2] doubleValue], [parts[3] doubleValue], [parts[4] doubleValue]) display:YES];
+        Out(@"frame: %@ 層級=%ld", NSStringFromRect(DocWindow().frame), (long)DocWindow().level);
+        delay = 0.2;
+    } else if ([cmd isEqualToString:@"wheel"]) {
+        // wheel <行數> [cmd,ctrl]：對編輯區送出一格滾輪
+        CGEventRef cg = CGEventCreateScrollWheelEvent(NULL, kCGScrollEventUnitLine, 1, [parts[1] intValue]);
+        CGEventFlags f = 0;
+        NSString *mods = parts.count > 2 ? parts[2] : @"";
+        if ([mods containsString:@"cmd"]) f |= kCGEventFlagMaskCommand;
+        if ([mods containsString:@"ctrl"]) f |= kCGEventFlagMaskControl;
+        CGEventSetFlags(cg, f);
+        CGEventSetTimestamp(cg, clock_gettime_nsec_np(CLOCK_UPTIME_RAW));
+        [(NSView *)Editor().sci.content scrollWheel:[NSEvent eventWithCGEvent:cg]];
+        CFRelease(cg);
         delay = 0.5;
     } else if ([cmd isEqualToString:@"row"]) {
         NSTableView *tv = FirstTable(CloudWindow() ?: FrontWindow());

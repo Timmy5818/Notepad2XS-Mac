@@ -1,3 +1,4 @@
+#import "Localization.h"
 #import "ArchiveEdit.h"
 #import "SyntaxStyles.h"
 #include <zlib.h>
@@ -122,7 +123,7 @@ NSArray<N2ArchiveEntry *> *N2ListArchive(NSURL *url, N2ArchiveKind kind, NSStrin
     NSData *out = nil;
     NSString *err = nil;
     int st = Run(kTar, @[@"-tvf", url.path], nil, &out, &err);
-    if (st != 0) { if (error) *error = err.length ? err : @"無法讀取這個壓縮檔。"; return nil; }
+    if (st != 0) { if (error) *error = err.length ? err : N2L(@"無法讀取這個壓縮檔。"); return nil; }
     NSString *text = [[NSString alloc] initWithData:out encoding:NSUTF8StringEncoding]
                   ?: [[NSString alloc] initWithData:out encoding:NSISOLatin1StringEncoding];
     NSMutableArray *list = [NSMutableArray array];
@@ -175,7 +176,7 @@ static uint16_t LE16(const uint8_t *p) { return (uint16_t)(p[0] | (p[1] << 8)); 
 
 static NSDictionary<NSString *, NSArray *> *ZipCRCs(NSString *path, NSString **error) {
     NSFileHandle *fh = [NSFileHandle fileHandleForReadingAtPath:path];
-    if (!fh) { if (error) *error = @"無法開啟壓縮檔。"; return nil; }
+    if (!fh) { if (error) *error = N2L(@"無法開啟壓縮檔。"); return nil; }
     unsigned long long fileSize = [fh seekToEndOfFile];
     unsigned long long tailLen = MIN(fileSize, 22ULL + 65535ULL);
     [fh seekToFileOffset:fileSize - tailLen];
@@ -184,23 +185,23 @@ static NSDictionary<NSString *, NSArray *> *ZipCRCs(NSString *path, NSString **e
     NSInteger eocd = -1;
     for (NSInteger i = (NSInteger)tail.length - 22; i >= 0; i--)
         if (LE32(t + i) == 0x06054b50) { eocd = i; break; }
-    if (eocd < 0) { [fh closeFile]; if (error) *error = @"不是有效的 ZIP 檔（找不到中央目錄）。"; return nil; }
+    if (eocd < 0) { [fh closeFile]; if (error) *error = N2L(@"不是有效的 ZIP 檔（找不到中央目錄）。"); return nil; }
     uint16_t count = LE16(t + eocd + 10);
     uint32_t cdSize = LE32(t + eocd + 12), cdOffset = LE32(t + eocd + 16);
     if (count == 0xFFFF || cdSize == 0xFFFFFFFF || cdOffset == 0xFFFFFFFF) {
-        [fh closeFile]; if (error) *error = @"不支援 ZIP64 格式的壓縮檔。"; return nil;
+        [fh closeFile]; if (error) *error = N2L(@"不支援 ZIP64 格式的壓縮檔。"); return nil;
     }
-    if ((unsigned long long)cdOffset + cdSize > fileSize) { [fh closeFile]; if (error) *error = @"ZIP 中央目錄位置不正確。"; return nil; }
+    if ((unsigned long long)cdOffset + cdSize > fileSize) { [fh closeFile]; if (error) *error = N2L(@"ZIP 中央目錄位置不正確。"); return nil; }
     [fh seekToFileOffset:cdOffset];
     NSData *cd = [fh readDataOfLength:cdSize];
     [fh closeFile];
     const uint8_t *p = (const uint8_t *)cd.bytes, *end = p + cd.length;
     NSMutableDictionary *map = [NSMutableDictionary dictionary];
     for (uint16_t i = 0; i < count; i++) {
-        if (end - p < 46 || LE32(p) != 0x02014b50) { if (error) *error = @"ZIP 中央目錄損壞。"; return nil; }
+        if (end - p < 46 || LE32(p) != 0x02014b50) { if (error) *error = N2L(@"ZIP 中央目錄損壞。"); return nil; }
         uint16_t flags = LE16(p + 8), nlen = LE16(p + 28), elen = LE16(p + 30), clen = LE16(p + 32);
         uint32_t crc = LE32(p + 16), usize = LE32(p + 24);
-        if (end - p < 46 + nlen + elen + clen) { if (error) *error = @"ZIP 中央目錄損壞。"; return nil; }
+        if (end - p < 46 + nlen + elen + clen) { if (error) *error = N2L(@"ZIP 中央目錄損壞。"); return nil; }
         NSData *raw = [NSData dataWithBytes:p + 46 length:nlen];
         // 旗標第 11 位元＝UTF-8；沒有標記時先試 UTF-8（macOS 的 zip 常這樣存），再退回 CP437
         NSString *name = [[NSString alloc] initWithData:raw encoding:NSUTF8StringEncoding];
@@ -249,7 +250,7 @@ static N2ArchiveEntry *ChooseMember(NSArray<N2ArchiveEntry *> *entries, NSString
     c.shown = c.all;
     NSView *box = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 560, 330)];
     NSSearchField *search = [[NSSearchField alloc] initWithFrame:NSMakeRect(0, 302, 560, 24)];
-    search.placeholderString = @"篩選檔名";
+    search.placeholderString = N2L(@"篩選檔名");
     search.delegate = c;
     [box addSubview:search];
     NSScrollView *sv = [[NSScrollView alloc] initWithFrame:NSMakeRect(0, 0, 560, 294)];
@@ -257,9 +258,9 @@ static N2ArchiveEntry *ChooseMember(NSArray<N2ArchiveEntry *> *entries, NSString
     sv.borderType = NSBezelBorder;
     NSTableView *tv = [[NSTableView alloc] initWithFrame:sv.bounds];
     NSTableColumn *name = [[NSTableColumn alloc] initWithIdentifier:@"path"];
-    name.title = @"文件"; name.width = 440;
+    name.title = N2L(@"文件"); name.width = 440;
     NSTableColumn *size = [[NSTableColumn alloc] initWithIdentifier:@"size"];
-    size.title = @"大小"; size.width = 90;
+    size.title = N2L(@"大小"); size.width = 90;
     [tv addTableColumn:name]; [tv addTableColumn:size];
     tv.dataSource = c; tv.delegate = c;
     tv.usesAlternatingRowBackgroundColors = YES;
@@ -271,11 +272,11 @@ static N2ArchiveEntry *ChooseMember(NSArray<N2ArchiveEntry *> *entries, NSString
     [tv selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
 
     NSAlert *a = [NSAlert new];
-    a.messageText = [NSString stringWithFormat:@"選擇要編輯的文件（%@）", archiveName];
-    a.informativeText = [NSString stringWithFormat:@"共 %lu 個可編輯文件；一次只能編輯一個。", (unsigned long)entries.count];
+    a.messageText = [NSString stringWithFormat:N2L(@"選擇要編輯的文件（%@）"), archiveName];
+    a.informativeText = [NSString stringWithFormat:N2L(@"共 %lu 個可編輯文件；一次只能編輯一個。"), (unsigned long)entries.count];
     a.accessoryView = box;
-    [a addButtonWithTitle:@"開啟"];
-    [a addButtonWithTitle:@"取消"];
+    [a addButtonWithTitle:N2L(@"開啟")];
+    [a addButtonWithTitle:N2L(@"取消")];
     a.window.initialFirstResponder = tv;
     NSModalResponse r = [a runModal];
     NSInteger row = tv.selectedRow;
@@ -316,25 +317,25 @@ static NSURL *ConvertedZipURL(NSURL *src) {
     NSURL *zipURL = ConvertedZipURL(src);
     NSURL *bakURL = [src URLByAppendingPathExtension:@"bak"];
     if ([fm fileExistsAtPath:zipURL.path] || [fm fileExistsAtPath:bakURL.path]) {
-        *error = Err(@"無法轉換：同名的 ZIP 或 .bak 備份已經存在。",
+        *error = Err(N2L(@"無法轉換：同名的 ZIP 或 .bak 備份已經存在。"),
                      [NSString stringWithFormat:@"%@\n%@", zipURL.lastPathComponent, bakURL.lastPathComponent]);
         return nil;
     }
     NSString *listErr = nil;
     NSArray *entries = N2ListArchive(src, N2ArchiveConvert, &listErr);
-    if (!entries) { *error = Err(@"無法讀取這個檔案。", listErr); return nil; }
+    if (!entries) { *error = Err(N2L(@"無法讀取這個檔案。"), listErr); return nil; }
     unsigned long long total = 0;
     for (N2ArchiveEntry *e in entries) {
-        if (UnsafePath(e.path)) { *error = Err(@"壓縮檔含有不安全的路徑，已拒絕轉換。", e.path); return nil; }
+        if (UnsafePath(e.path)) { *error = Err(N2L(@"壓縮檔含有不安全的路徑，已拒絕轉換。"), e.path); return nil; }
         total += e.size;
     }
-    if (entries.count > kMaxEntries || total > kMaxExpanded) { *error = Err(@"壓縮檔太大，無法轉換。", nil); return nil; }
+    if (entries.count > kMaxEntries || total > kMaxExpanded) { *error = Err(N2L(@"壓縮檔太大，無法轉換。"), nil); return nil; }
     NSString *dir = NewTempDir(), *stage = [dir stringByAppendingPathComponent:@"stage"];
     [fm createDirectoryAtPath:stage withIntermediateDirectories:YES attributes:nil error:nil];
     NSString *err = nil;
     if (Run(kTar, @[@"-xf", src.path, @"-C", stage, @"--no-same-owner"], nil, nil, &err) != 0) {
         [fm removeItemAtPath:dir error:nil];
-        *error = Err(@"解開檔案時發生錯誤，已取消轉換。", err);
+        *error = Err(N2L(@"解開檔案時發生錯誤，已取消轉換。"), err);
         return nil;
     }
     NSString *tmpZip = [zipURL.URLByDeletingLastPathComponent.path stringByAppendingPathComponent:
@@ -343,19 +344,19 @@ static NSURL *ConvertedZipURL(NSURL *src) {
         Run(kUnzip, @[@"-tq", tmpZip], nil, nil, &err) != 0) {
         [fm removeItemAtPath:tmpZip error:nil];
         [fm removeItemAtPath:dir error:nil];
-        *error = Err(@"建立 ZIP 時發生錯誤，已取消轉換。", err);
+        *error = Err(N2L(@"建立 ZIP 時發生錯誤，已取消轉換。"), err);
         return nil;
     }
     [fm removeItemAtPath:dir error:nil];
     NSError *e = nil;
     if (![fm moveItemAtPath:tmpZip toPath:zipURL.path error:&e]) {
         [fm removeItemAtPath:tmpZip error:nil];
-        *error = Err(@"無法建立 ZIP 檔。", e.localizedDescription);
+        *error = Err(N2L(@"無法建立 ZIP 檔。"), e.localizedDescription);
         return nil;
     }
     if (![fm moveItemAtURL:src toURL:bakURL error:&e]) {
         [fm removeItemAtURL:zipURL error:nil];
-        *error = Err(@"無法把原始檔改名為 .bak，已取消轉換。", e.localizedDescription);
+        *error = Err(N2L(@"無法把原始檔改名為 .bak，已取消轉換。"), e.localizedDescription);
         return nil;
     }
     return zipURL;
@@ -376,11 +377,11 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
     N2ArchiveKind kind = N2ArchiveKindForURL(url);
     if (kind == N2ArchiveConvert) {
         NSAlert *a = [NSAlert new];
-        a.messageText = [NSString stringWithFormat:@"要把「%@」轉成 ZIP 再編輯嗎？", url.lastPathComponent];
-        a.informativeText = [NSString stringWithFormat:@"會在同一個資料夾建立「%@」，原始檔改名為「%@.bak」。原始檔的內容不會被修改。",
+        a.messageText = [NSString stringWithFormat:N2L(@"要把「%@」轉成 ZIP 再編輯嗎？"), url.lastPathComponent];
+        a.informativeText = [NSString stringWithFormat:N2L(@"會在同一個資料夾建立「%@」，原始檔改名為「%@.bak」。原始檔的內容不會被修改。"),
                              ConvertedZipURL(url).lastPathComponent, url.lastPathComponent];
-        [a addButtonWithTitle:@"轉成 ZIP"];
-        [a addButtonWithTitle:@"取消"];
+        [a addButtonWithTitle:N2L(@"轉成 ZIP")];
+        [a addButtonWithTitle:N2L(@"取消")];
         if ([a runModal] != NSAlertFirstButtonReturn) { completion(nil, nil); return; }
         __block NSURL *zip = nil;
         __block NSError *error = nil;
@@ -397,7 +398,7 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
     __block NSArray<N2ArchiveEntry *> *entries = nil;
     __block NSString *listErr = nil;
     InBackground(^{ entries = N2ListArchive(url, kind, &listErr); }, ^{
-        if (!entries) { completion(nil, Err(@"無法讀取這個壓縮檔。", listErr)); return; }
+        if (!entries) { completion(nil, Err(N2L(@"無法讀取這個壓縮檔。"), listErr)); return; }
         NSMutableArray *editable = [NSMutableArray array];
         NSMutableSet *seen = [NSMutableSet set];
         for (N2ArchiveEntry *e in entries) {
@@ -406,12 +407,12 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
             [seen addObject:e.path];
             [editable addObject:e];
         }
-        if (editable.count == 0) { completion(nil, Err(@"壓縮檔裡沒有可以編輯的文字文件。", nil)); return; }
+        if (editable.count == 0) { completion(nil, Err(N2L(@"壓縮檔裡沒有可以編輯的文字文件。"), nil)); return; }
         N2ArchiveEntry *chosen = nil;
         if (gRequestedMember) {
             for (N2ArchiveEntry *e in editable) if ([e.path isEqualToString:gRequestedMember]) chosen = e;
             gRequestedMember = nil;
-            if (!chosen) { completion(nil, Err(@"壓縮檔裡沒有可以編輯的文字文件。", nil)); return; }
+            if (!chosen) { completion(nil, Err(N2L(@"壓縮檔裡沒有可以編輯的文字文件。"), nil)); return; }
         }
         if (!chosen) chosen = editable.count == 1 ? editable.firstObject : ChooseMember(editable, url.lastPathComponent);
         if (!chosen) { completion(nil, nil); return; }
@@ -425,20 +426,20 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
     __block NSString *work = nil, *dir = nil;
     InBackground(^{
         if (kind == N2ArchiveZip && ZipMemberEncrypted(url.path, chosen.path)) {
-            error = Err(@"這個成員有密碼保護，目前不支援。", chosen.path);
+            error = Err(N2L(@"這個成員有密碼保護，目前不支援。"), chosen.path);
             return;
         }
         NSData *data = nil;
         NSString *err = nil;
         // -- 之後才是成員名稱：名稱開頭是 - 也不會被當成 bsdtar 的選項
         if (Run(kTar, @[@"-xOf", url.path, @"--", TarPattern(chosen.path)], nil, &data, &err) != 0 || data.length != chosen.size) {
-            error = Err(@"無法解出選取的文件。", err);
+            error = Err(N2L(@"無法解出選取的文件。"), err);
             return;
         }
         dir = NewTempDir();
         work = [[dir stringByAppendingPathComponent:@"work"] stringByAppendingPathComponent:chosen.path.lastPathComponent];
         [NSFileManager.defaultManager createDirectoryAtPath:work.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
-        if (![data writeToFile:work atomically:YES]) { error = Err(@"無法建立暫存檔。", nil); work = nil; }
+        if (![data writeToFile:work atomically:YES]) { error = Err(N2L(@"無法建立暫存檔。"), nil); work = nil; }
     }, ^{
         if (!work) { completion(nil, error); return; }
         completion([[N2ArchiveLink alloc] initWithArchive:url member:chosen.path kind:kind
@@ -450,9 +451,9 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
 
 - (BOOL)writeBack:(NSError **)error {
     NSData *content = [NSData dataWithContentsOfURL:_workURL];
-    if (!content) { if (error) *error = Err(@"讀不到暫存的工作檔。", nil); return NO; }
+    if (!content) { if (error) *error = Err(N2L(@"讀不到暫存的工作檔。"), nil); return NO; }
     if (![NSFileManager.defaultManager fileExistsAtPath:_archiveURL.path]) {
-        if (error) *error = Err(@"找不到原本的壓縮檔，可能已被移動或刪除。", _archiveURL.path);
+        if (error) *error = Err(N2L(@"找不到原本的壓縮檔，可能已被移動或刪除。"), _archiveURL.path);
         return NO;
     }
     return _kind == N2ArchiveZip ? [self writeBackZip:content error:error] : [self writeBackRebuild:content error:error];
@@ -473,7 +474,7 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
     if (![NSFileManager.defaultManager replaceItemAtURL:_archiveURL withItemAtURL:[NSURL fileURLWithPath:tmp]
                                          backupItemName:nil options:0 resultingItemURL:nil error:&e]) {
         [NSFileManager.defaultManager removeItemAtPath:tmp error:nil];
-        if (error) *error = Err(@"無法替換原本的壓縮檔。", e.localizedDescription);
+        if (error) *error = Err(N2L(@"無法替換原本的壓縮檔。"), e.localizedDescription);
         return NO;
     }
     return YES;
@@ -484,7 +485,7 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
     NSFileManager *fm = NSFileManager.defaultManager;
     NSString *err = nil;
     NSDictionary *before = ZipCRCs(_archiveURL.path, &err);
-    if (!before || !before[_memberPath]) { if (error) *error = Err(@"壓縮檔裡找不到原本的文件，已取消回存。", err); return NO; }
+    if (!before || !before[_memberPath]) { if (error) *error = Err(N2L(@"壓縮檔裡找不到原本的文件，已取消回存。"), err); return NO; }
     NSString *stage = [NewTempDir() stringByAppendingPathComponent:@"stage"];
     NSString *member = [stage stringByAppendingPathComponent:_memberPath];
     [fm createDirectoryAtPath:member.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
@@ -497,7 +498,7 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
     [fm removeItemAtPath:stage.stringByDeletingLastPathComponent error:nil];
     if (!after) {
         [fm removeItemAtPath:tmp error:nil];
-        if (error) *error = Err(@"寫回壓縮檔時發生錯誤，原壓縮檔沒有變更。", err);
+        if (error) *error = Err(N2L(@"寫回壓縮檔時發生錯誤，原壓縮檔沒有變更。"), err);
         return NO;
     }
     // 檢查：成員集合相同、其他成員不變、目標成員內容正確
@@ -513,7 +514,7 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
     }
     if (!same) {
         [fm removeItemAtPath:tmp error:nil];
-        if (error) *error = Err(@"回存驗證失敗（其他成員或目標內容不一致），原壓縮檔沒有變更。", nil);
+        if (error) *error = Err(N2L(@"回存驗證失敗（其他成員或目標內容不一致），原壓縮檔沒有變更。"), nil);
         return NO;
     }
     return [self replaceArchiveWith:tmp error:error];
@@ -524,7 +525,7 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
     NSFileManager *fm = NSFileManager.defaultManager;
     NSString *err = nil;
     NSArray<N2ArchiveEntry *> *entries = N2ListArchive(_archiveURL, _kind, &err);
-    if (!entries) { if (error) *error = Err(@"無法讀取原本的壓縮檔。", err); return NO; }
+    if (!entries) { if (error) *error = Err(N2L(@"無法讀取原本的壓縮檔。"), err); return NO; }
     unsigned long long total = 0;
     NSUInteger targets = 0;
     NSMutableSet *names = [NSMutableSet set];
@@ -532,13 +533,13 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
         total += e.size;
         if ([e.path isEqualToString:_memberPath]) targets++;
         if (UnsafePath(e.path) || [names containsObject:e.path]) {
-            if (error) *error = Err(@"壓縮檔含有不安全或重複的路徑，無法安全回存。", e.path);
+            if (error) *error = Err(N2L(@"壓縮檔含有不安全或重複的路徑，無法安全回存。"), e.path);
             return NO;
         }
         [names addObject:e.path];
     }
-    if (targets != 1) { if (error) *error = Err(@"壓縮檔裡找不到原本的文件，已取消回存。", nil); return NO; }
-    if (entries.count > kMaxEntries || total > kMaxExpanded) { if (error) *error = Err(@"壓縮檔太大，無法安全回存。", nil); return NO; }
+    if (targets != 1) { if (error) *error = Err(N2L(@"壓縮檔裡找不到原本的文件，已取消回存。"), nil); return NO; }
+    if (entries.count > kMaxEntries || total > kMaxExpanded) { if (error) *error = Err(N2L(@"壓縮檔太大，無法安全回存。"), nil); return NO; }
 
     NSString *dir = NewTempDir();
     NSString *stage = [dir stringByAppendingPathComponent:@"stage"], *verify = [dir stringByAppendingPathComponent:@"verify"];
@@ -549,9 +550,9 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
 #define FAIL(msg, detail) do { [fm removeItemAtPath:dir error:nil]; [fm removeItemAtPath:tmp error:nil]; \
                                if (error) *error = Err(msg, detail); return NO; } while (0)
     if (Run(kTar, @[@"-xf", _archiveURL.path, @"-C", stage, @"--no-same-owner"], nil, nil, &err) != 0)
-        FAIL(@"解開壓縮檔時發生錯誤，原壓縮檔沒有變更。", err);
+        FAIL(N2L(@"解開壓縮檔時發生錯誤，原壓縮檔沒有變更。"), err);
     if (![content writeToFile:[stage stringByAppendingPathComponent:_memberPath] atomically:NO])
-        FAIL(@"無法寫入暫存資料。", nil);
+        FAIL(N2L(@"無法寫入暫存資料。"), nil);
 
     // 依原本順序與名稱重建（-n：不遞迴，避免重複加入）
     NSString *listFile = [dir stringByAppendingPathComponent:@"list.txt"];
@@ -562,7 +563,7 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
     if (_kind == N2Archive7z) [args addObjectsFromArray:@[@"--format", @"7zip"]];
     else if (TarCompression(_archiveURL)) [args addObject:TarCompression(_archiveURL)];
     [args addObjectsFromArray:@[@"-n", @"-f", tmp, @"-C", stage, @"-T", listFile]];
-    if (Run(kTar, args, nil, nil, &err) != 0) FAIL(@"重建壓縮檔時發生錯誤，原壓縮檔沒有變更。", err);
+    if (Run(kTar, args, nil, nil, &err) != 0) FAIL(N2L(@"重建壓縮檔時發生錯誤，原壓縮檔沒有變更。"), err);
 
     // 驗證：成員清單相同，且每個檔案內容與預期一致
     NSArray<N2ArchiveEntry *> *newEntries = N2ListArchive([NSURL fileURLWithPath:tmp], _kind, &err);
@@ -570,15 +571,15 @@ void N2SetRequestedArchiveMember(NSString *member) { gRequestedMember = [member 
     for (N2ArchiveEntry *e in entries) [oldNames addObject:e.path];
     for (N2ArchiveEntry *e in newEntries) [newNames addObject:e.path];
     if (!newEntries || ![[NSSet setWithArray:oldNames] isEqualToSet:[NSSet setWithArray:newNames]])
-        FAIL(@"回存驗證失敗（成員清單不一致），原壓縮檔沒有變更。", err);
+        FAIL(N2L(@"回存驗證失敗（成員清單不一致），原壓縮檔沒有變更。"), err);
     if (Run(kTar, @[@"-xf", tmp, @"-C", verify, @"--no-same-owner"], nil, nil, &err) != 0)
-        FAIL(@"回存驗證失敗（新壓縮檔無法解開），原壓縮檔沒有變更。", err);
+        FAIL(N2L(@"回存驗證失敗（新壓縮檔無法解開），原壓縮檔沒有變更。"), err);
     for (N2ArchiveEntry *e in entries) {
         if (e.isDirectory || e.isLink) continue;
         NSData *expect = [NSData dataWithContentsOfFile:[stage stringByAppendingPathComponent:e.path]];
         NSData *actual = [NSData dataWithContentsOfFile:[verify stringByAppendingPathComponent:e.path]];
         if (!expect || ![expect isEqualToData:actual])
-            FAIL(@"回存驗證失敗（內容不一致），原壓縮檔沒有變更。", e.path);
+            FAIL(N2L(@"回存驗證失敗（內容不一致），原壓縮檔沒有變更。"), e.path);
     }
 #undef FAIL
     [fm removeItemAtPath:dir error:nil];

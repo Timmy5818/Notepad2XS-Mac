@@ -81,7 +81,7 @@ for l in zh_TW en ja zh_CN ko fr de ru es pt_BR it pl; do
   echo '"CFBundleName" = "Notepad2XS";' > "$APP/Contents/Resources/$l.lproj/InfoPlist.strings"
 done
 cp "$ROOT/resources/Localization.json" "$ROOT/resources/JpegDefaultArtwork.jpg" "$ROOT/resources/PngDefaultArtwork.png" "$ROOT/resources/WebpDefaultArtwork.webp" \
-   "$ROOT/resources/AppIcon.icns" "$APP/Contents/Resources/"
+   "$ROOT/resources/AppIcon.icns" "$ROOT/resources/n2xs" "$APP/Contents/Resources/"
 
 codesign --force --sign - "$APP" >/dev/null 2>&1 || true
 echo "OK: ${APP}（$(lipo -archs "$APP/Contents/MacOS/Notepad2XS")）"

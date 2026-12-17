@@ -420,22 +420,22 @@ NSMenu *N2TabContextMenu(NSWindow *tab, NSWindow *window) {
     EditorWindowController *ed = (EditorWindowController *)(tab ?: window).windowController;
     NSMenu *m = [[NSMenu alloc] initWithTitle:@""];
     m.autoenablesItems = NO;
-    MenuItem(m, @"新增分頁", @selector(newWindowForTab:), (EditorWindowController *)window.windowController);
+    MenuItem(m, N2L(@"新增分頁"), @selector(newWindowForTab:), (EditorWindowController *)window.windowController);
     if (tab) {
         Document *doc = ed.doc;
         [m addItem:NSMenuItem.separatorItem];
-        MenuItem(m, @"重新載入", @selector(reloadFromDisk:), ed).enabled = doc.fileURL != nil && !doc.archiveLink;
-        MenuItem(m, @"在 Finder 中顯示", @selector(revealInFinder:), ed).enabled =
+        MenuItem(m, N2L(@"重新載入"), @selector(reloadFromDisk:), ed).enabled = doc.fileURL != nil && !doc.archiveLink;
+        MenuItem(m, N2L(@"在 Finder 中顯示"), @selector(revealInFinder:), ed).enabled =
             (doc.fileURL != nil && !N2IsArchiveWorkURL(doc.fileURL)) || doc.archiveLink != nil;
-        MenuItem(m, @"在新視窗開啟", @selector(moveTabToNewWindow:), tab).enabled = (tab.tabbedWindows.count > 1);
+        MenuItem(m, N2L(@"在新視窗開啟"), @selector(moveTabToNewWindow:), tab).enabled = (tab.tabbedWindows.count > 1);
         [m addItem:NSMenuItem.separatorItem];
-        MenuItem(m, @"關閉分頁", @selector(performClose:), tab);
-        MenuItem(m, @"關閉其他分頁", @selector(closeOtherTabs:), ed).enabled = (tab.tabbedWindows.count > 1);
+        MenuItem(m, N2L(@"關閉分頁"), @selector(performClose:), tab);
+        MenuItem(m, N2L(@"關閉其他分頁"), @selector(closeOtherTabs:), ed).enabled = (tab.tabbedWindows.count > 1);
     }
-    MenuItem(m, @"關閉全部分頁", @selector(closeAllTabs:), ed);
-    if (!tab) MenuItem(m, @"重新開啟關閉的分頁", @selector(reopenClosedTab:), NSApp.delegate).enabled = N2HasClosedDocuments();
+    MenuItem(m, N2L(@"關閉全部分頁"), @selector(closeAllTabs:), ed);
+    if (!tab) MenuItem(m, N2L(@"重新開啟關閉的分頁"), @selector(reopenClosedTab:), NSApp.delegate).enabled = N2HasClosedDocuments();
     [m addItem:NSMenuItem.separatorItem];
-    NSMenuItem *saveAll = MenuItem(m, @"全部儲存", @selector(saveAllDocuments:), NSApp.delegate);
+    NSMenuItem *saveAll = MenuItem(m, N2L(@"全部儲存"), @selector(saveAllDocuments:), NSApp.delegate);
     saveAll.enabled = YES;
     return m;
 }
