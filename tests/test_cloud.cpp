@@ -1,4 +1,4 @@
-// 雲端 X60 檔案（R159～R166）：檔名與 UUID 規則、API 網址、欄位設定、排序、X60 結構檢查
+// 雲端 X60 檔案（R159～R172）：檔名與 UUID 規則、API 網址、欄位設定、排序、X60 結構檢查
 // 規則對照 Windows 版 CloudFiles.cpp 與伺服器 notepad2xs_cloud_fils_system.php
 #include "CloudCore.h"
 #include "ExAlgorithms.h"
@@ -48,17 +48,26 @@ int main() {
         if (endpoint(bad).ok) rejectOk = false;
     Check(rejectOk, "拒絕非 HTTP、帳密、.php、查詢字串、空白與錯誤連接埠");
 
+    // 多個雲端空間（R172）
+    auto same = [](const char *a, const char *b) { return sameEndpoint(endpoint(a), endpoint(b)); };
+    Check(same("https://Example.org/exes", "https://example.org:443/exes/") && !same("https://example.org/a", "https://example.org/A") &&
+          !same("http://example.org/a", "https://example.org/a") && !same("", ""), "同一個空間：主機不分大小寫、預設連接埠相同、路徑需相符");
+    Check(endpoint(officialTestEndpoint).ok, "官方測試伺服器網址有效");
+    Check(withoutX60(u"筆記.X60") == u"筆記" && withoutX60(u"筆記") == u"筆記" && withoutX60(u"a.x60.x60") == u"a.x60", "輸入檔名可包含 .x60");
+    Check(localSaveName(u"/tmp/資料/筆記.txt") == u"筆記" && localSaveName(u"a/b.tar.gz") == u"b.tar" && localSaveName(u"/x/.gitignore") == u".gitignore" &&
+          localSaveName(u"") == u"" && localSaveName(u"README") == u"README", "另存到雲端預填主檔名");
+
     Check(encode("工作 筆記") == "%E5%B7%A5%E4%BD%9C%20%E7%AD%86%E8%A8%98" && encode("a-b_c.d~") == "a-b_c.d~", "百分比編碼");
 
     // 欄位設定（[Cloud] FileColumns*）
     auto s = readColumnSettings(-1, "", "", 3, 0);
-    Check(s.visible == 0x0f && s.order == std::array<int, 6>{0, 1, 2, 3, 4, 5} && s.widths == defaultColumnWidths && s.sort == 3 && !s.ascending,
-          "預設：名稱、類型、大小、修改時間，依修改時間遞減");
+    Check(s.visible == 0x0f && s.order == std::array<int, 6>{0, 3, 1, 2, 4, 5} && s.widths == defaultColumnWidths && s.sort == 3 && !s.ascending,
+          "預設：名稱、修改時間、類型、大小，依修改時間遞減");
     s = readColumnSettings(0x30, "5,4,3,2,1,0", "10,2000,100,100,100,100", 1, 1);
     Check(s.visible == 0x31 && s.order == std::array<int, 6>{5, 4, 3, 2, 1, 0} && s.widths[0] == 32 && s.widths[1] == 1200 &&
           s.sort == 1 && s.ascending, "名稱欄一律顯示、欄寬限制在 32～1200");
     s = readColumnSettings(0xff, "0,1,1,3,4,5", "1,2,3", 9, 0);
-    Check(s.visible == 0x3f && s.order == std::array<int, 6>{0, 1, 2, 3, 4, 5} && s.widths == defaultColumnWidths && s.sort == 3,
+    Check(s.visible == 0x3f && s.order == std::array<int, 6>{0, 3, 1, 2, 4, 5} && s.widths == defaultColumnWidths && s.sort == 3,
           "重複的順序、數量不對的寬度、不存在的排序欄都改回預設");
     std::array<int, 6> list{};
     Check(parseIntegerList("1,2,3,4,5,6 ", list) && !parseIntegerList("1,2,3,4,5", list) && !parseIntegerList("1,2,3,4,5,x", list) &&

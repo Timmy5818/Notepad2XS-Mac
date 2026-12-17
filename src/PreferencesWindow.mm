@@ -2,6 +2,7 @@
 #import "Settings.h"
 #import "TextEncoding.h"
 #import "Localization.h"
+#import "EditorExtras.h"
 #include "Scintilla.h"
 
 @implementation N2PreferencesWindow {
@@ -187,6 +188,21 @@ static NSString *KP(NSString *key) { return [@"values." stringByAppendingString:
     NSTextField *col = [NSTextField labelWithString:ChineseUnit(@"欄")];
     col.frame = NSMakeRect(nx + 84, y, 30, 20);
     [v addSubview:col];
+
+    // 進階
+    NSView *x = [self tabView:tabs title:@"進階"];
+    [self label:@"檔案變更通知：" at:NSMakeRect(0, 290, 186, 20) in:x];
+    [self popup:@[@[N2L(@"停用"), @(N2ChangeNotifyOff)], @[N2L(@"詢問是否重新載入"), @(N2ChangeNotifyAsk)], @[N2L(@"自動重新載入（沒有未儲存的修改時）"), @(N2ChangeNotifyReload)]]
+            key:N2KeyChangeNotify at:NSMakeRect(192, 285, 300, 26) in:x];
+    [self label:@"視窗標題顯示：" at:NSMakeRect(0, 254, 186, 20) in:x];
+    [self popup:@[@[N2L(@"僅檔案名稱"), @(N2TitleName)], @[N2L(@"檔案名稱與資料夾"), @(N2TitleFolder)], @[N2L(@"完整路徑"), @(N2TitleFull)]]
+            key:N2KeyTitleMode at:NSMakeRect(192, 249, 300, 26) in:x];
+    [self label:@"Esc 鍵功能：" at:NSMakeRect(0, 218, 186, 20) in:x];
+    [self popup:@[@[N2L(@"無"), @(N2EscNone)], @[N2L(@"最小化視窗"), @(N2EscMinimize)], @[N2L(@"關閉分頁"), @(N2EscClose)], @[N2L(@"優先關閉目前的分割檢視"), @(N2EscCloseSplit)]]
+            key:N2KeyEscAction at:NSMakeRect(192, 213, 300, 26) in:x];
+    [self check:@"失去焦點時儲存（已有檔案的文件）" key:N2KeySaveOnFocusLoss at:180 in:x];
+    [self check:@"自動關閉 HTML/XML 標籤" key:N2KeyAutoCloseTags at:154 in:x];
+    [self check:@"按滑鼠右鍵時移動文字游標" key:N2KeyRightClickCaret at:128 in:x];
 }
 
 - (void)languageChanged:(NSPopUpButton *)sender {

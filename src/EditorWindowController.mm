@@ -4,11 +4,14 @@
 #import "SyntaxStyles.h"
 #import "FindPanel.h"
 #import "Localization.h"
+#import "EditorExtras.h"
 #import "ScintillaView.h"
 #import <objc/runtime.h>
+#include "BoostRegexSearch.h"
 #include <string>
 #include <vector>
 
+extern int N2LineNumberStart;
 static const CGFloat kStatusBarHeight = 22;
 
 // 新版 macOS 的 NSScrollView 讓垂直尺規（行號欄）浮在內容上方，並自動加左內距，
@@ -345,7 +348,7 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
         S(v, SCI_SETMARGINWIDTHN, 0, 0);
     } else {
         int digits = 3;
-        for (sptr_t n = lines; n >= 1000; n /= 10) digits++;
+        for (sptr_t n = lines + N2LineNumberStart - 1; n >= 1000; n /= 10) digits++;
         char sample[24] = "_";
         for (int i = 0; i < digits; i++) sample[i + 1] = '9';
         sample[digits + 1] = 0;
@@ -460,6 +463,7 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
             break;
         case SCN_CHARADDED:
             [self autoIndent:v character:scn->ch];
+            if (scn->ch == '>') [self autoCloseTag:v];
             break;
         case SCN_MARGINCLICK:
         case SCN_MARGINRIGHTCLICK:
@@ -512,7 +516,13 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
     S(v, SCI_SETINDICATORCURRENT, N2IndicatorSameText);
     S(v, SCI_INDICATORCLEARRANGE, 0, len);
     if (!N2Settings.highlightSelection) return;
+    const NSInteger mode = [NSUserDefaults.standardUserDefaults integerForKey:N2KeyHighlightMode];
     sptr_t a = S(v, SCI_GETSELECTIONSTART), b = S(v, SCI_GETSELECTIONEND);
+    BOOL wholeWord = NO;
+    const sptr_t wa = S(v, SCI_WORDSTARTPOSITION, a, 1), wb = S(v, SCI_WORDENDPOSITION, a, 1);
+    if (a == b && mode == N2HighlightWordNoSelection) { a = wa; b = wb; wholeWord = YES; }   // 沒有選取：標示游標所在單字
+    else if (b > a && a == wa && b == wb) wholeWord = mode == N2HighlightWord;
+    else if (mode == N2HighlightWord) return;
     if (b <= a || b - a > 256 || S(v, SCI_GETSELECTIONS) > 1 || S(v, SCI_SELECTIONISRECTANGLE)) return;
     if (S(v, SCI_LINEFROMPOSITION, a) != S(v, SCI_LINEFROMPOSITION, b)) return;
     std::string needle((const char *)S(v, SCI_GETRANGEPOINTER, a, b - a), (size_t)(b - a));
@@ -523,7 +533,7 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
     sptr_t from = S(v, SCI_POSITIONFROMLINE, firstVisible);
     sptr_t to = S(v, SCI_GETLINEENDPOSITION, lastVisible);
     sptr_t savedStart = S(v, SCI_GETTARGETSTART), savedEnd = S(v, SCI_GETTARGETEND);
-    S(v, SCI_SETSEARCHFLAGS, SCFIND_MATCHCASE);
+    S(v, SCI_SETSEARCHFLAGS, SCFIND_MATCHCASE | (wholeWord ? SCFIND_WHOLEWORD : 0));
     int count = 0;
     while (from < to && count < 2000) {
         S(v, SCI_SETTARGETSTART, from);
@@ -546,12 +556,15 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
     sptr_t col = S(v, SCI_GETCOLUMN, pos);
     sptr_t lines = S(v, SCI_GETLINECOUNT);
     sptr_t selA = S(v, SCI_GETSELECTIONSTART), selB = S(v, SCI_GETSELECTIONEND);
-    NSMutableString *left = [NSMutableString stringWithFormat:N2L(@"行 %ld / %ld　　欄 %ld"), (long)line + 1, (long)lines, (long)col + 1];
+    NSMutableString *left = [NSMutableString stringWithFormat:N2L(@"行 %ld / %ld　　欄 %ld"), (long)line + N2LineNumberStart, (long)lines + N2LineNumberStart - 1, (long)col + 1];
     if (selB > selA) {
         sptr_t chars = S(v, SCI_COUNTCHARACTERS, selA, selB);
         sptr_t selLines = S(v, SCI_LINEFROMPOSITION, selB) - S(v, SCI_LINEFROMPOSITION, selA) + 1;
         [left appendFormat:N2L(@"　　選取 %ld 字元／%ld 行"), (long)chars, (long)selLines];
     }
+    // 計算數學運算式：結果接在左側狀態後面
+    if (NSString *answer = [self evaluatedExpressionForMode:[NSUserDefaults.standardUserDefaults integerForKey:N2KeyEvalMode]])
+        [left appendFormat:@"　　＝ %@", answer];
     _statusLeft.stringValue = left;
 
     Document *doc = self.doc;
@@ -664,10 +677,10 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
 - (IBAction)goToLine:(id)sender {
     NSAlert *a = [NSAlert new];
     a.messageText = @"跳至行";
-    a.informativeText = [NSString stringWithFormat:@"輸入行號（1～%ld），也可以輸入「行,欄」。", (long)[self send:SCI_GETLINECOUNT]];
+    a.informativeText = [NSString stringWithFormat:@"輸入行號（%d～%ld），也可以輸入「行,欄」。", N2LineNumberStart, (long)[self send:SCI_GETLINECOUNT] + N2LineNumberStart - 1];
     NSTextField *field = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 220, 24)];
     sptr_t cur = [self send:SCI_LINEFROMPOSITION w:[self send:SCI_GETCURRENTPOS]];
-    field.stringValue = [NSString stringWithFormat:@"%ld", (long)cur + 1];
+    field.stringValue = [NSString stringWithFormat:@"%ld", (long)cur + N2LineNumberStart];
     a.accessoryView = field;
     [a addButtonWithTitle:@"跳至"];
     [a addButtonWithTitle:@"取消"];
@@ -677,7 +690,7 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
         if (r != NSAlertFirstButtonReturn) return;
         NSArray *parts = [field.stringValue componentsSeparatedByCharactersInSet:
                           [NSCharacterSet characterSetWithCharactersInString:@",:，： "]];
-        NSInteger ln = [parts.firstObject integerValue];
+        NSInteger ln = [parts.firstObject integerValue] - N2LineNumberStart + 1;
         NSInteger col = parts.count > 1 ? [parts[1] integerValue] : 1;
         if (ln < 1) { NSBeep(); return; }
         sptr_t maxLine = S(v, SCI_GETLINECOUNT);
@@ -701,12 +714,18 @@ static sptr_t S(ScintillaView *v, unsigned int msg, uptr_t w = 0, sptr_t l = 0) 
     if (s.length) N2FindPanel.shared.findString = s;
 }
 
-static int SciFlags(N2FindOptions o) {
+// 尋找選項 → Scintilla 搜尋旗標；空字串符合（^、$ 等）允許，CRLF 當成一個換行
+int N2SciFindFlags(N2FindOptions o) {
     int f = 0;
     if (o & N2FindMatchCase) f |= SCFIND_MATCHCASE;
+    if (o & N2FindRegex) return f | SCFIND_REGEXP | (int)(SCFIND_REGEXP_EMPTYMATCH_ALL | SCFIND_REGEXP_EMPTYMATCH_ALLOWATSTART | SCFIND_REGEXP_SKIPCRLFASONE);
     if (o & N2FindWholeWord) f |= SCFIND_WHOLEWORD;
-    if (o & N2FindRegex) f |= SCFIND_REGEXP | SCFIND_CXX11REGEX;
     return f;
+}
+// Boost 引擎不處理「全字相符」：改用單字邊界包住整個規則
+NSData *N2SciFindPattern(NSString *text, N2FindOptions o) {
+    if (text.length && (o & N2FindRegex) && (o & N2FindWholeWord)) text = [NSString stringWithFormat:@"\\b(?:%@)\\b", text];
+    return [text dataUsingEncoding:NSUTF8StringEncoding];
 }
 
 // 在 [start, end) 搜尋（start > end 代表往回找）；回傳找到的起點或 -1，-2 代表規則錯誤
@@ -724,9 +743,9 @@ static int SciFlags(N2FindOptions o) {
 }
 
 - (N2FindResult)findString:(NSString *)text options:(N2FindOptions)options forward:(BOOL)forward {
-    NSData *needle = [text dataUsingEncoding:NSUTF8StringEncoding];
+    NSData *needle = N2SciFindPattern(text, options);
     if (needle.length == 0) return N2FindNotFound;
-    int flags = SciFlags(options);
+    int flags = N2SciFindFlags(options);
     sptr_t len = [self send:SCI_GETLENGTH];
     sptr_t selA = [self send:SCI_GETSELECTIONSTART], selB = [self send:SCI_GETSELECTIONEND];
     BOOL wrapped = NO;
@@ -752,9 +771,9 @@ static int SciFlags(N2FindOptions o) {
 }
 
 - (N2FindResult)replaceString:(NSString *)text with:(NSString *)replacement options:(N2FindOptions)options {
-    NSData *needle = [text dataUsingEncoding:NSUTF8StringEncoding];
+    NSData *needle = N2SciFindPattern(text, options);
     if (needle.length == 0) return N2FindNotFound;
-    int flags = SciFlags(options);
+    int flags = N2SciFindFlags(options);
     if ([self rejectIfReadOnly]) return N2FindNotFound;
     sptr_t selA = [self send:SCI_GETSELECTIONSTART], selB = [self send:SCI_GETSELECTIONEND];
     // 目前選取正好是一個符合項目才取代
@@ -771,12 +790,12 @@ static int SciFlags(N2FindOptions o) {
 }
 
 - (NSInteger)replaceAll:(NSString *)text with:(NSString *)replacement options:(N2FindOptions)options {
-    NSData *needle = [text dataUsingEncoding:NSUTF8StringEncoding];
+    NSData *needle = N2SciFindPattern(text, options);
     if (needle.length == 0) return 0;
     // 唯讀時 REPLACETARGET 不會修改內容卻照樣回傳長度，取代成空字串會無限迴圈
     if ([self rejectIfReadOnly]) return N2ReplaceAllReadOnly;
     NSData *rep = [replacement dataUsingEncoding:NSUTF8StringEncoding] ?: [NSData data];
-    int flags = SciFlags(options);
+    int flags = N2SciFindFlags(options);
     BOOL regex = (options & N2FindRegex) != 0;
     NSInteger count = 0;
     sptr_t pos = 0;
@@ -887,6 +906,8 @@ static int SciFlags(N2FindOptions o) {
     if (handled) return filePref;
     BOOL cloud = [self validateCloudItem:item handled:&handled];
     if (handled) return cloud;
+    BOOL extra = [self validateExtraItem:item handled:&handled];
+    if (handled) return extra;
     struct { SEL sel; BOOL on; } toggles[] = {
         {@selector(toggleWordWrap:), N2Settings.wordWrap},
         {@selector(toggleLineNumbers:), N2Settings.showLineNumbers},
@@ -929,6 +950,7 @@ static int SciFlags(N2FindOptions o) {
 
 - (void)windowDidBecomeKey:(NSNotification *)n {
     [self ensureTabBarShown];
+    [self checkFileChangedOnDisk];
     NSResponder *fr = self.window.firstResponder;
     BOOL inEditor = [fr isKindOfClass:NSView.class] &&
                     ([(NSView *)fr isDescendantOf:_primary] || (_secondary && [(NSView *)fr isDescendantOf:_secondary]));

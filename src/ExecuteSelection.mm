@@ -244,7 +244,18 @@ static xs::SqlReport RunSysInfo(NSString *dataType) {
 
 @implementation EditorWindowController (Execute)
 
-- (void)fail:(NSString *)message { [self showMessage:message info:nil]; }
+// F5 錯誤提示：附「說明」按鈕，開啟官方網站的使用手冊（提示保持開啟）
+- (void)showExecError:(NSString *)message info:(NSString *)info {
+    NSAlert *a = [NSAlert new];
+    a.messageText = message;
+    if (info) a.informativeText = info;
+    a.showsHelp = YES;
+    a.delegate = (id<NSAlertDelegate>)self;
+    [a beginSheetModalForWindow:self.window completionHandler:nil];
+}
+- (BOOL)alertShowHelp:(NSAlert *)alert { return N2OpenWebsite(); }
+
+- (void)fail:(NSString *)message { [self showExecError:message info:nil]; }
 
 // 標記在第一行（允許 BOM 與兩側空白），回傳其後的內容
 static NSString *MarkedBody(NSString *text, NSString *marker) {
@@ -373,14 +384,14 @@ static NSString *SelectedPosixPath(NSString *text) {
     std::u16string u = N2ToU16(text);
     try {
         if (MarkedBody(text, @"[DOSCMD]") || MarkedBody(text, @"[VBSCRIPT]")) {
-            [self showMessage:@"macOS 無法執行 Windows Batch／VBScript。" info:@"可改用 [SHCMD]（zsh 指令）或 [JAVASCRIPT]（macOS JavaScript for Automation）。"];
+            [self showExecError:@"macOS 無法執行 Windows Batch／VBScript。" info:@"可改用 [SHCMD]（zsh 指令）或 [JAVASCRIPT]（macOS JavaScript for Automation）。"];
             return;
         }
         if (NSString *b = MarkedBody(text, @"[SHCMD]")) { [self runScript:b interpreter:@"/bin/zsh" args:@"" ext:@".zsh"]; return; }
         if (NSString *b = MarkedBody(text, @"[PSCMD]")) {
             NSString *pwsh = nil;
             for (NSString *p in @[@"/usr/local/bin/pwsh", @"/opt/homebrew/bin/pwsh"]) if ([NSFileManager.defaultManager isExecutableFileAtPath:p]) pwsh = p;
-            if (!pwsh) { [self showMessage:@"找不到 PowerShell（pwsh）。" info:@"macOS 沒有內建 PowerShell；安裝 PowerShell 7 後即可使用 [PSCMD]。"]; return; }
+            if (!pwsh) { [self showExecError:@"找不到 PowerShell（pwsh）。" info:@"macOS 沒有內建 PowerShell；安裝 PowerShell 7 後即可使用 [PSCMD]。"]; return; }
             [self runScript:b interpreter:pwsh args:@"-NoLogo -NoProfile -File" ext:@".ps1"];
             return;
         }
@@ -404,7 +415,7 @@ static NSString *SelectedPosixPath(NSString *text) {
         if (!web.empty()) { [self runCurl:N2FromU16(web)]; return; }
         if (NSString *p = SelectedPosixPath(text)) { [self openPath:p]; return; }
         if (MarkedBody(text, @"[WQL]")) {
-            [self showMessage:@"macOS 沒有 WMI，無法執行 WQL。" info:@"可改用 [SYSINFO]，第二行填 system_profiler 的資料類型，例如：\n[SYSINFO]\nSPHardwareDataType"];
+            [self showExecError:@"macOS 沒有 WMI，無法執行 WQL。" info:@"可改用 [SYSINFO]，第二行填 system_profiler 的資料類型，例如：\n[SYSINFO]\nSPHardwareDataType"];
             return;
         }
         if (NSString *b = MarkedBody(text, @"[SYSINFO]")) {
@@ -458,14 +469,14 @@ static NSString *SelectedPosixPath(NSString *text) {
             NSString *why = r.error == xs::MathBlockLineError::UnknownVariable
                 ? [NSString stringWithFormat:@"第 %ld 行使用了尚未宣告的變數「%s」。", (long)line + 1, r.identifier.c_str()]
                 : [NSString stringWithFormat:@"第 %ld 行無法計算。", (long)line + 1];
-            [self showMessage:@"數學運算失敗，文件沒有修改。" info:why];
+            [self showExecError:@"數學運算失敗，文件沒有修改。" info:why];
             return;
         }
         if (r.state == xs::MathBlockLineState::Assignment) assignments++;
         if (r.edit) edits.push_back({(sptr_t)r.edit->start, (sptr_t)r.edit->end, r.edit->replacement});
     }
     if (edits.empty()) {
-        [self showMessage:assignments ? @"只有變數指定，沒有要輸出答案的算式。" : @"沒有可計算的算式。"
+        [self showExecError:assignments ? @"只有變數指定，沒有要輸出答案的算式。" : @"沒有可計算的算式。"
                      info:@"例如輸入「1+2=」或多行「a=1、b=3、a+b=」後按 F5。"];
         return;
     }
@@ -491,7 +502,7 @@ static NSString *SelectedPosixPath(NSString *text) {
     NSData *w32 = [sel dataUsingEncoding:NSUTF32LittleEndianStringEncoding];
     std::wstring input((const wchar_t *)w32.bytes, w32.length / sizeof(wchar_t));
     auto result = xs::convertMoney(input, style);
-    if (result.converted == 0) { [self showMessage:@"選取範圍裡沒有可轉換的金額，文件沒有修改。" info:@"接受半形數字、千分位與最多兩位小數，例如 1,500 或 200.50。"]; return; }
+    if (result.converted == 0) { [self showExecError:@"選取範圍裡沒有可轉換的金額，文件沒有修改。" info:@"接受半形數字、千分位與最多兩位小數，例如 1,500 或 200.50。"]; return; }
     NSString *out = [[NSString alloc] initWithBytes:result.text.data() length:result.text.size() * sizeof(wchar_t) encoding:NSUTF32LittleEndianStringEncoding];
     std::string bytes = out.UTF8String;
     [self send:SCI_BEGINUNDOACTION];

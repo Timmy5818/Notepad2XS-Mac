@@ -28,7 +28,11 @@ inline std::string N2ToUTF8(NSString *s) {
     return std::string((const char *)d.bytes, d.length);
 }
 
-NSString *N2LogsDirectory(void);   // ~/Library/Application Support/Notepad2XS/logs（不存在就建立）
+NSString *N2LogsDirectory(void);
+
+// 官方網站與使用手冊
+static NSString *const N2WebsiteURL = @"https://2xs.jplopsoft.idv.tw/";
+BOOL N2OpenWebsite(void);   // ~/Library/Application Support/Notepad2XS/logs（不存在就建立）
 
 // 鑰匙圈（一般密碼項目，僅限本機、解鎖時可讀）
 NSData *N2KeychainRead(NSString *service, NSString *account);

@@ -62,7 +62,7 @@ static NSTableView *FirstTable(NSWindow *x) {
     NSMutableArray *stack = [NSMutableArray arrayWithObject:x.contentView ?: [NSView new]];
     while (stack.count) {
         NSView *v = stack.firstObject; [stack removeObjectAtIndex:0];
-        if ([v isKindOfClass:NSTableView.class] && !v.isHiddenOrHasHiddenAncestor) return (NSTableView *)v;
+        if ([v isKindOfClass:NSTableView.class] && ![v isKindOfClass:NSOutlineView.class] && !v.isHiddenOrHasHiddenAncestor) return (NSTableView *)v;
         [stack addObjectsFromArray:v.subviews];
     }
     return nil;
@@ -111,7 +111,7 @@ static void PostKey(NSString *chars, unsigned short code, NSEventModifierFlags m
 
 static void Key(NSString *name, NSString *mods) {
     static NSDictionary *special = @{
-        @"F2": @[@(NSF2FunctionKey), @120], @"F5": @[@(NSF5FunctionKey), @96], @"Tab": @[@('\t'), @48],
+        @"F2": @[@(NSF2FunctionKey), @120], @"F5": @[@(NSF5FunctionKey), @96], @"F10": @[@(NSF10FunctionKey), @109], @"Tab": @[@('\t'), @48],
         @"Return": @[@('\r'), @36], @"Esc": @[@(27), @53], @"Left": @[@(NSLeftArrowFunctionKey), @123],
         @"Right": @[@(NSRightArrowFunctionKey), @124], @"Up": @[@(NSUpArrowFunctionKey), @126],
         @"Down": @[@(NSDownArrowFunctionKey), @125], @"Delete": @[@(127), @51], @"Space": @[@(' '), @49],
@@ -321,6 +321,7 @@ static void Exec(NSString *line) {
     } else if ([cmd isEqualToString:@"field"]) {
         // field <編號> <文字>：設定目前最前面視窗（有強制回應視窗時用它）的第 N 個可編輯文字欄位
         NSWindow *x = NSApp.modalWindow ?: FrontWindow();
+        while (x.attachedSheet) x = x.attachedSheet;
         NSMutableArray<NSTextField *> *fields = [NSMutableArray array];
         NSMutableArray *stack = [NSMutableArray arrayWithObject:x.contentView];
         while (stack.count) {
@@ -481,6 +482,7 @@ static void Exec(NSString *line) {
     } else if ([cmd isEqualToString:@"popup"]) {
         // popup <編號> <項目標題>：在最前面視窗（含附加的對話框）選取第 N 個彈出式選單的項目並觸發動作
         NSWindow *x = NSApp.modalWindow ?: FrontWindow();
+        while (x.attachedSheet) x = x.attachedSheet;
         NSMutableArray<NSPopUpButton *> *pops = [NSMutableArray array];
         NSMutableArray *stack = [NSMutableArray arrayWithObject:x.contentView];
         while (stack.count) {
@@ -602,6 +604,74 @@ static void Exec(NSString *line) {
             ((void (*)(id, SEL, id))objc_msgSend)(b, sel, it);
         });
         delay = 0.8;
+    } else if ([cmd isEqualToString:@"tree"]) {
+        // 印出資料夾樹（* 為選取）；tree <列> 選取該列
+        NSOutlineView *ov = [(id)CloudWindow().delegate valueForKey:@"_tree"];
+        if (rest.length) [ov selectRowIndexes:[NSIndexSet indexSetWithIndex:(NSUInteger)rest.integerValue] byExtendingSelection:NO];
+        else for (NSInteger r = 0; r < ov.numberOfRows; r++)
+            Out(@"  %@%@%@", r == ov.selectedRow ? @"*" : @" ", [@"" stringByPaddingToLength:(NSUInteger)[ov levelForRow:r] * 2 withString:@" " startingAtIndex:0],
+                [[ov itemAtRow:r] valueForKey:@"title"]);
+        delay = rest.length ? 0.8 : 0.05;
+    } else if ([cmd isEqualToString:@"treemenu"]) {
+        // treemenu <列> [標題]：印出該節點的右鍵選單；有標題時執行該項目
+        id b = CloudWindow().delegate;
+        NSOutlineView *ov = [b valueForKey:@"_tree"];
+        NSMenu *m = ((id (*)(id, SEL, id))objc_msgSend)(b, NSSelectorFromString(@"menuForNode:"), [ov itemAtRow:[parts[1] integerValue]]);
+        if (parts.count < 3) PrintMenu(m, @"  ");
+        else {
+            NSMenuItem *it = [m itemWithTitle:[rest substringFromIndex:[parts[1] length] + 1]];
+            if (!it.isEnabled) Out(@"treemenu: 停用或找不到");
+            else After(0.05, ^{ ((void (*)(id, SEL, id))objc_msgSend)(it.target, it.action, it); });
+        }
+        delay = 0.8;
+    } else if ([cmd isEqualToString:@"download"]) {
+        // download <列> <路徑>：不經過儲存視窗，直接下載到指定路徑（同名時會詢問）
+        id b = CloudWindow().delegate;
+        id item = ((id (*)(id, SEL, NSInteger))objc_msgSend)(b, NSSelectorFromString(@"itemAtRow:"), [parts[1] integerValue]);
+        NSURL *u = [NSURL fileURLWithPath:parts[2]];
+        After(0.05, ^{ ((void (*)(id, SEL, id, id, BOOL))objc_msgSend)(b, NSSelectorFromString(@"writeDownload:to:overwrite:"), item, u, NO); });
+        delay = 0.8;
+    } else if ([cmd isEqualToString:@"cloudinfo"]) {
+        id b = CloudWindow().delegate;
+        NSTextField *st = [b valueForKey:@"_status"];
+        NSMutableArray *path = [NSMutableArray array];
+        for (NSPathControlItem *it in ((NSPathControl *)[b valueForKey:@"_path"]).pathItems) [path addObject:it.title];
+        Out(@"  [%@] 狀態：%@  路徑：%@  後退=%d 前進=%d 上層=%d", CloudWindow().title, st.stringValue, [path componentsJoinedByString:@"/"],
+            ((NSButton *)[b valueForKey:@"_back"]).isEnabled, ((NSButton *)[b valueForKey:@"_forward"]).isEnabled, ((NSButton *)[b valueForKey:@"_up"]).isEnabled);
+        delay = 0.05;
+    } else if ([cmd isEqualToString:@"imagetext"]) {
+        // 圖片轉文字視窗：載入指定圖片（代替開啟面板）
+        id wc = DocWindow().attachedSheet.windowController;
+        ((void (*)(id, SEL, id))objc_msgSend)(wc, NSSelectorFromString(@"useImage:"), rest);
+        delay = 1;
+    } else if ([cmd isEqualToString:@"tabview"]) {
+        // tabview <編號>：切換最前面視窗的分頁（偏好設定）
+        for (NSView *v in FrontWindow().contentView.subviews) if ([v isKindOfClass:NSTabView.class]) [(NSTabView *)v selectTabViewItemAtIndex:rest.integerValue];
+        delay = 0.3;
+    } else if ([cmd isEqualToString:@"find"]) {
+        // find <動作> <規則> [取代]：以正規表示式執行 next／all／mark，印出結果
+        EditorWindowController *ed = Editor();
+        N2FindOptions o = N2FindRegex | N2FindMatchCase;
+        if ([parts[1] isEqualToString:@"all"]) Out(@"find: 取代 %ld", (long)[ed replaceAll:parts[2] with:parts.count > 3 ? parts[3] : @"" options:o]);
+        else if ([parts[1] isEqualToString:@"mark"]) Out(@"find: 標記 %ld", (long)[ed bookmarkLinesMatching:parts[2] options:o]);
+        else if ([parts[1] isEqualToString:@"word"]) Out(@"find: 全字 %ld「%@」", (long)[ed findString:parts[2] options:o | N2FindWholeWord forward:YES], ed.selectedText);
+        else Out(@"find: %ld「%@」", (long)[ed findString:parts[2] options:o forward:YES], ed.selectedText);
+        delay = 0.2;
+    } else if ([cmd isEqualToString:@"clip"]) {
+        if (rest.length) { [NSPasteboard.generalPasteboard clearContents]; [NSPasteboard.generalPasteboard setString:rest forType:NSPasteboardTypeString]; }
+        else Out(@"剪貼簿：%@", [NSPasteboard.generalPasteboard stringForType:NSPasteboardTypeString] ?: @"(空)");
+        delay = 0.05;
+    } else if ([cmd isEqualToString:@"do"]) {
+        // do <選擇器> [tag]：送給文件視窗或 App（稍後送出，可能開啟對話框）
+        NSMenuItem *it = [[NSMenuItem alloc] initWithTitle:@"" action:nil keyEquivalent:@""];
+        it.tag = parts.count > 2 ? [parts[2] integerValue] : 0;
+        SEL sel = NSSelectorFromString(parts[1]);
+        After(0.05, ^{
+            id t = [Editor() respondsToSelector:sel] ? (id)Editor() : (id)NSApp.delegate;
+            if (![t respondsToSelector:sel]) { Out(@"do: 沒有 %@", NSStringFromSelector(sel)); return; }
+            ((void (*)(id, SEL, id))objc_msgSend)(t, sel, it);
+        });
+        delay = 0.5;
     } else if ([cmd isEqualToString:@"row"]) {
         NSTableView *tv = FirstTable(CloudWindow() ?: FrontWindow());
         NSInteger r = rest.integerValue;

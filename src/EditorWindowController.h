@@ -28,6 +28,9 @@ typedef NS_ENUM(NSInteger, N2SplitMode) {
     N2SplitVertical,     // 左右
 };
 
+int N2SciFindFlags(N2FindOptions options);
+NSData *N2SciFindPattern(NSString *text, N2FindOptions options);
+
 static const NSInteger N2ReplaceAllReadOnly = -2;   // replaceAll：文件唯讀（已鎖定），沒有取代
 
 @interface EditorWindowController : NSWindowController
@@ -100,7 +103,7 @@ void N2InstallAutoPair(ScintillaView *v);
 - (BOOL)validateFilePreferenceItem:(NSMenuItem *)item handled:(BOOL *)handled;
 @end
 
-// 雲端 X60 檔案（R159～R166；實作在 EditorCloud.mm）
+// 雲端 X60 檔案（R159～R172；實作在 EditorCloud.mm）
 @interface EditorWindowController (Cloud)
 - (void)saveCloudDocument:(void (^)(BOOL ok))completion;
 - (void)saveCloudViewIncludingBookmarks:(BOOL)includeBookmarks;

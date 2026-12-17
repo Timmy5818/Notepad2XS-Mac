@@ -114,7 +114,7 @@ void EnsureReadme(const std::string &folder) noexcept {
             "https://dz.jplopsoft.idv.tw/\r\n"
             "\r\n"
             "Software user guide\r\n"
-            "https://dz.jplopsoft.idv.tw/show_the_postdata.php?tid=82377\r\n"
+            "https://2xs.jplopsoft.idv.tw/\r\n"
             "\r\n"
             "Contact email\r\n"
             "hawl.remotek@gmail.com\r\n";

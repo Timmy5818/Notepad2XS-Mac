@@ -93,6 +93,8 @@
     [v addSubview:[self button:N2L(@"標記符合的行") frame:NSMakeRect(348, 8, 112, 30) action:@selector(bookmarkClicked:)]];
 }
 
+- (NSString *)replaceString { return _replaceField.stringValue ?: @""; }
+- (void)replaceNext { [self replaceClicked:nil]; }
 - (NSString *)findString { return _findField.stringValue ?: @""; }
 - (void)setFindString:(NSString *)s { _findField.stringValue = s ?: @""; }
 

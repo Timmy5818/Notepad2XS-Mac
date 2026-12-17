@@ -165,6 +165,15 @@ static NSError *ImageError(NSString *msg, const std::string &detail) {
     return YES;
 }
 
+- (void)becomeCloudFile:(N2CloudFile *)file {
+    self.cloud = file;
+    _imageOriginal = nil;
+    [self.archiveLink cleanup];
+    self.archiveLink = nil;
+    self.fileURL = nil;
+    self.fileModificationDate = nil;   // 本機檔案之後的變更與這個分頁無關
+}
+
 - (void)loadCloudCiphertext:(NSData *)cipher {
     _imageOriginal = nil;
     [self applyLoadedText:cipher encoding:N2EncodingUTF8];   // EXES 明文固定是 UTF-8

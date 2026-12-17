@@ -9,6 +9,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 SCI="$ROOT/vendor/scintilla3112"
 ARCH="${ARCH:-x86_64 arm64}"   # 預設 Universal Binary；ARCH=x86_64 ./build.sh 只編 Intel 版
 ARCHFLAGS=""; for a in $ARCH; do ARCHFLAGS="$ARCHFLAGS -arch $a"; done
+PREFIXMAP="-ffile-prefix-map=$ROOT=."   # 執行檔裡不留下本機資料夾路徑
 MINOS="${MINOS:-11.0}"
 BUILD="$ROOT/build"
 APP="$BUILD/Notepad2XS.app"
@@ -30,20 +31,20 @@ ARCHFLAGS="$ARCHFLAGS" MINOS="$MINOS" "$ROOT/scripts/build_scintilla.sh"
 
 OBJ="$BUILD/app"
 mkdir -p "$OBJ"
-FLAGS=($ARCHFLAGS -mmacosx-version-min="$MINOS" -std=c++17 -O2 -g -fobjc-arc -DSCI_LEXER
-  -I"$SCI/include" -I"$SCI/src" -I"$SCI/lexlib" -I"$SCI/cocoa" -I"$ROOT/src" -I"$ROOT/src/core"
+FLAGS=($ARCHFLAGS "$PREFIXMAP" -mmacosx-version-min="$MINOS" -std=c++17 -O2 -g -fobjc-arc -DSCI_LEXER
+  -I"$SCI/include" -I"$SCI/src" -I"$SCI/lexlib" -I"$SCI/cocoa" -I"$ROOT/vendor/boostregex" -I"$ROOT/src" -I"$ROOT/src/core"
   -Wall -Wno-unused-function -Wno-deprecated-declarations)
 
 OBJS=()
 # 原版 NotePad2-XS 的加密核心（C++，含 Apple 後端）
 for src in "$ROOT"/src/core/*.cpp; do
   obj="$OBJ/core_$(basename "$src").o"
-  clang++ $ARCHFLAGS -mmacosx-version-min="$MINOS" -std=c++17 -O2 -g -I"$ROOT/src/core" -I"$ROOT/vendor/boost" -Wall -c "$src" -o "$obj"
+  clang++ $ARCHFLAGS "$PREFIXMAP" -mmacosx-version-min="$MINOS" -std=c++17 -O2 -g -I"$ROOT/src/core" -I"$ROOT/vendor/boost" -Wall -c "$src" -o "$obj"
   OBJS+=("$obj")
 done
 for src in "$ROOT"/src/core/*.c; do
   obj="$OBJ/core_$(basename "$src").o"
-  clang $ARCHFLAGS -mmacosx-version-min="$MINOS" -O2 -g -w -c "$src" -o "$obj"
+  clang $ARCHFLAGS "$PREFIXMAP" -mmacosx-version-min="$MINOS" -O2 -g -w -c "$src" -o "$obj"
   OBJS+=("$obj")
 done
 for src in "$ROOT"/src/*.mm; do
@@ -63,8 +64,9 @@ fi
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/zh_TW.lproj"
 clang++ $ARCHFLAGS -mmacosx-version-min="$MINOS" "${OBJS[@]}" "$BUILD/libscintilla.a" \
-  -framework Cocoa -framework QuartzCore -framework Carbon -framework Security -framework WebKit -liconv -lz \
+  -framework Cocoa -framework QuartzCore -framework Carbon -framework Security -framework WebKit -framework ImageIO -liconv -lz \
   -o "$APP/Contents/MacOS/Notepad2XS"
+[[ "$UITEST" == 1 ]] || strip -S "$APP/Contents/MacOS/Notepad2XS"   # 去掉除錯資訊（含本機路徑）
 
 cp "$ROOT/resources/Info.plist" "$APP/Contents/Info.plist"
 [[ "$UITEST" == 1 ]] && /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier local.notepad2xs.mac.uitest" "$APP/Contents/Info.plist"

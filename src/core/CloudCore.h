@@ -1,4 +1,4 @@
-// 雲端 X60 檔案（Windows 版 R159～R166 CloudFiles.cpp）中不碰視窗的規則：
+// 雲端 X60 檔案（Windows 版 R159～R172 CloudFiles.cpp）中不碰視窗的規則：
 // 檔名／UUID／版本檢查、API 網址解析、欄位設定解析
 #pragma once
 #include <algorithm>
@@ -15,8 +15,11 @@ namespace xs::cloud {
 constexpr std::size_t cipherLimit = 111848313;          // 64 MiB 明文的 X60 密文上限（與 PHP 相同）
 constexpr const char* script = "notepad2xs_cloud_fils_system.php";
 constexpr std::size_t columnCount = 6;                  // 名稱、類型、大小、最後修改時間、路徑、副檔名
-constexpr std::array<int, columnCount> defaultColumnWidths{190, 105, 82, 132, 190, 78};
+constexpr std::array<int, columnCount> defaultColumnWidths{190, 105, 82, 168, 190, 78};
 constexpr unsigned defaultVisibleColumns = 0x0f;
+constexpr unsigned pathColumnMask = 1u << 4;
+constexpr int maxProfiles = 16;                          // 雲端空間數量上限（R172）
+constexpr const char* officialTestEndpoint = "https://2xs.jplopsoft.idv.tw/";
 constexpr int defaultSort = 3;                          // 依最後修改時間遞減
 
 inline char16_t fold(char16_t ch) { return ch >= u'A' && ch <= u'Z' ? char16_t(ch + 32) : ch; }
@@ -85,7 +88,7 @@ inline bool validFolder(std::string_view id) { return id == "root" || validId(id
 struct Endpoint {
   std::string base;   // 使用者輸入的資料夾網址（結尾補上 /）
   std::string api;    // base + PHP 檔名
-  std::string scheme, host;
+  std::string scheme, host, path;
   int port = 0;
   bool ok = false;
 };
@@ -140,9 +143,30 @@ inline Endpoint endpoint(std::string_view input) {
   result.api = scheme + "://" + authority + path + "/" + script;
   result.scheme = scheme;
   result.host = host;
+  result.path = path + "/" + script;
   result.port = port;
   result.ok = true;
   return result;
+}
+
+// 同一個雲端空間：主機不分大小寫，路徑需完全相同
+inline bool sameEndpoint(const Endpoint& a, const Endpoint& b) {
+  const auto same = [](char x, char y) { return std::tolower((unsigned char)x) == std::tolower((unsigned char)y); };
+  return a.ok && b.ok && a.port == b.port && a.scheme == b.scheme && a.path == b.path &&
+      std::equal(a.host.begin(), a.host.end(), b.host.begin(), b.host.end(), same);
+}
+
+// 輸入的檔名可包含 .x60（R167 另存、R172 新增加密檔）
+inline std::u16string_view withoutX60(std::u16string_view name) {
+  return hasX60Extension(name) ? name.substr(0, name.size() - 4) : name;
+}
+
+// 本機檔案另存到雲端時預填的檔名：去掉資料夾與最後一個副檔名（.gitignore 這類名稱保留）
+inline std::u16string_view localSaveName(std::u16string_view path) {
+  const auto slash = path.find_last_of(u"\\/");
+  if (slash != path.npos) path.remove_prefix(slash + 1);
+  const auto dot = path.find_last_of(u'.');
+  return dot == path.npos || dot == 0 ? path : path.substr(0, dot);
 }
 
 // 百分比編碼（RFC 3986 未保留字元以外全部編碼）
@@ -194,7 +218,7 @@ std::string integerList(const std::array<int, N>& values) {
 
 struct ColumnSettings {
   unsigned visible = defaultVisibleColumns;
-  std::array<int, columnCount> order{0, 1, 2, 3, 4, 5};
+  std::array<int, columnCount> order{0, 3, 1, 2, 4, 5};
   std::array<int, columnCount> widths = defaultColumnWidths;
   int sort = defaultSort;
   bool ascending = false;

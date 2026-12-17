@@ -1,4 +1,6 @@
 #import "AppDelegate.h"
+#import "EditorExtras.h"
+#import "N2Common.h"
 #import "EditorWindowController.h"
 #import "Settings.h"
 #import "SyntaxStyles.h"
@@ -101,6 +103,7 @@ void N2ShowFileSearch(void);
     N2ApplyLanguagePreference();   // 系統的開啟／儲存視窗使用相同語言（下次啟動生效）
     [self buildMainMenu];
     N2InstallTabMiddleClick();
+    N2InstallExtras();
 }
 
 // 沒有任何文件視窗時按 ⌘T：開一份新文件
@@ -136,6 +139,7 @@ void N2ShowFileSearch(void);
 // 沒有文件視窗時也能開啟雲端檔案與設定（有視窗時由編輯視窗處理，開在同一個視窗的分頁）
 - (IBAction)showCloudFiles:(id)sender { N2OpenCloudFiles(nil); }
 - (IBAction)showCloudSettings:(id)sender { N2CloudShowSettings(nil); }
+
 
 #pragma mark - Dock 選單（對應 Windows 版 R152 工作列「工作」）
 
@@ -198,6 +202,30 @@ static EditorWindowController *FrontEditor(void) {
 - (IBAction)showAiSettings:(id)sender { [N2AiSettingsWindow show]; }
 - (IBAction)showFileSearch:(id)sender { N2ShowFileSearch(); }
 
+- (IBAction)showImageText:(id)sender { N2ShowImageText(FrontEditor()); }
+- (IBAction)openWebsite:(id)sender { N2OpenWebsite(); }
+
+// 不受「開啟文件：在分頁中」影響，固定開在獨立視窗
+- (IBAction)newDocumentWindow:(id)sender {
+    NSError *e = nil;
+    NSDocument *d = [NSDocumentController.sharedDocumentController openUntitledDocumentAndDisplay:NO error:&e];
+    if (!d) { if (e) [NSApp presentError:e]; return; }
+    [d makeWindowControllers];
+    d.windowControllers.firstObject.window.tabbingMode = NSWindowTabbingModeDisallowed;
+    [d showWindows];
+}
+
+// 最近使用的檔案中，第一個目前沒有開啟的
+- (IBAction)openPreviousDocument:(id)sender {
+    NSDocumentController *dc = NSDocumentController.sharedDocumentController;
+    for (NSURL *u in dc.recentDocumentURLs) {
+        if ([dc documentForURL:u] || ![NSFileManager.defaultManager fileExistsAtPath:u.path]) continue;
+        [dc openDocumentWithContentsOfURL:u display:YES completionHandler:^(NSDocument *d, BOOL already, NSError *e) { if (e) [NSApp presentError:e]; }];
+        return;
+    }
+    NSBeep();
+}
+
 - (IBAction)showAbout:(id)sender {
     NSString *credits =
         @"專家記事本 NotePad2-XS 的 macOS 移植版\n\n"
@@ -205,13 +233,17 @@ static EditorWindowController *FrontEditor(void) {
         @"編輯元件：Scintilla 3.11.2（Neil Hodgson，HPND 授權）\n"
         @"JSON：Boost.JSON 1.85（Boost Software License）\n"
         @"數學運算：tinyexpr（zlib 授權）\n\n"
-        @"EXES／AES／EX_MD3 加密格式與 Windows 版相容。";
+        @"EXES／AES／EX_MD3 加密格式與 Windows 版相容。\n\n"
+        @"官方網站  ";
     NSMutableParagraphStyle *ps = [NSMutableParagraphStyle new];
     ps.alignment = NSTextAlignmentCenter;
     NSAttributedString *c = [[NSAttributedString alloc] initWithString:credits attributes:@{
         NSFontAttributeName: [NSFont systemFontOfSize:11], NSParagraphStyleAttributeName: ps,
         NSForegroundColorAttributeName: NSColor.labelColor}];
-    [NSApp orderFrontStandardAboutPanelWithOptions:@{NSAboutPanelOptionCredits: c,
+    NSMutableAttributedString *all = [c mutableCopy];
+    [all appendAttributedString:[[NSAttributedString alloc] initWithString:N2WebsiteURL attributes:@{
+        NSFontAttributeName: [NSFont systemFontOfSize:11], NSParagraphStyleAttributeName: ps, NSLinkAttributeName: [NSURL URLWithString:N2WebsiteURL]}]];
+    [NSApp orderFrontStandardAboutPanelWithOptions:@{NSAboutPanelOptionCredits: all,
         NSAboutPanelOptionApplicationName: @"Notepad2XS"}];
 }
 - (IBAction)showAiTemplates:(id)sender { [N2AiTemplateWindow showWithCompletion:nil]; }
@@ -241,22 +273,38 @@ static EditorWindowController *FrontEditor(void) {
     NSMenu *file = Submenu(main, @"檔案");
     Item(file, @"新增", @selector(newDocument:), @"n");
     Item(file, @"新增分頁", @selector(newWindowForTab:), @"t");
+    Item(file, @"新視窗", @selector(newDocumentWindow:), @"n", C | O);
     Item(file, @"開啟…", @selector(openDocument:), @"o");
     NSMenu *recent = Submenu(file, @"打開最近使用的檔案");
     Item(recent, @"清除選單", @selector(clearRecentDocuments:), nil);   // 系統會自動填入最近檔案
+    Item(file, @"開啟前一個檔案", @selector(openPreviousDocument:), nil);
+    N2InstallFavoritesMenu(Submenu(file, @"我的最愛"));
     Item(file, @"重新開啟關閉的分頁", @selector(reopenClosedTab:), @"t", C | S);
     Sep(file);
     Item(file, @"雲端檔案…", @selector(showCloudFiles:), @"o", C | O);
-    Item(file, @"存到雲端…", @selector(saveToCloud:), nil);
+    // F10：與 Windows 版 R169 相同，以隱藏項目提供（選單只顯示 ⌥⌘O）
+    NSMenuItem *cloudF10 = Item(file, @"雲端檔案…", @selector(showCloudFiles:), Key(NSF10FunctionKey), 0);
+    cloudF10.hidden = YES;
+    cloudF10.allowsKeyEquivalentWhenHidden = YES;
+    Item(file, @"另存到雲端…", @selector(saveToCloud:), nil);
     Item(file, @"雲端設定…", @selector(showCloudSettings:), nil);
     Sep(file);
     Item(file, @"關閉", @selector(performClose:), @"w");
     Item(file, @"儲存", @selector(saveDocument:), @"s");
     Item(file, @"另存新檔…", @selector(saveDocumentAs:), @"s", C | S);
+    Item(file, @"儲存複本…", @selector(saveDocumentTo:), nil);
+    Item(file, @"重新命名…", @selector(renameFile:), nil);
     Item(file, @"全部儲存", @selector(saveAllDocuments:), @"s", C | O);
     Item(file, @"回復到已儲存", @selector(revertDocumentToSaved:), nil);
     Item(file, @"重新載入", @selector(reloadFromDisk:), @"r", C | O);
     Item(file, @"在 Finder 中顯示", @selector(revealInFinder:), @"r", C | S);
+    NSMenu *info = Submenu(file, @"檔案資訊與位置");
+    Item(info, @"檔案內容…", @selector(showFileInfo:), nil);
+    Item(info, @"唯讀", @selector(toggleFileReadOnly:), nil);
+    Item(info, @"在桌面建立替身", @selector(createDesktopAlias:), nil);
+    Sep(info);
+    Item(info, @"開啟同資料夾下一個檔案", @selector(openNextSibling:), nil);
+    Item(info, @"開啟同資料夾上一個檔案", @selector(openPreviousSibling:), nil);
     Sep(file);
     NSMenu *enc = Submenu(file, @"編碼（存檔用）");
     NSMenu *reopen = Submenu(file, @"以指定編碼重新載入");
@@ -288,7 +336,13 @@ static EditorWindowController *FrontEditor(void) {
     Item(edit, @"貼上", @selector(paste:), @"v");
     Item(edit, @"刪除", @selector(clear:), nil);
     Item(edit, @"全選", @selector(selectAll:), @"a");
+    Item(edit, @"移至上次變更處", @selector(goToLastChange:), @"z", C | O | S);
     Item(edit, @"顯示字元資訊…", @selector(showCharacterInfo:), nil);
+    NSMenu *clip = Submenu(edit, @"剪貼簿進階");
+    Item(clip, @"全部複製", @selector(copyAllText:), nil);
+    Item(clip, @"附加複製", @selector(copyAppend:), @"c", C | O);
+    Item(clip, @"交換選取內容與剪貼簿", @selector(swapClipboard:), nil);
+    Item(clip, @"清空剪貼簿", @selector(clearClipboard:), nil);
     Sep(edit);
     Item(edit, @"尋找…", @selector(showFindPanel:), @"f");
     Item(edit, @"取代…", @selector(showReplacePanel:), @"f", C | O);
@@ -296,6 +350,17 @@ static EditorWindowController *FrontEditor(void) {
     Item(edit, @"找上一個", @selector(findPreviousText:), @"g", C | S);
     Item(edit, @"使用選取的文字尋找", @selector(useSelectionForFind:), @"e");
     Item(edit, @"跳至行…", @selector(goToLine:), @"l");
+    NSMenu *locate = Submenu(edit, @"搜尋與定位進階");
+    Item(locate, @"取代下一個", @selector(replaceNextText:), Key(NSF4FunctionKey), 0);
+    Item(locate, @"插入取代文字", @selector(insertReplacementText:), nil);
+    Sep(locate);
+    Item(locate, @"找下一個單字", @selector(findNextWord:), @"8", C | K);
+    Item(locate, @"找上一個單字", @selector(findPreviousWord:), @"8", C | K | S);
+    Item(locate, @"選取至下一個", @selector(selectToNextMatch:), nil);
+    Item(locate, @"選取至上一個", @selector(selectToPreviousMatch:), nil);
+    Sep(locate);
+    Item(locate, @"尋找對應括號", @selector(findMatchingBrace:), @"b");
+    Item(locate, @"選取至對應括號", @selector(selectToMatchingBrace:), @"b", C | S);
     NSMenu *bookmarks = Submenu(edit, @"行書籤");
     Item(bookmarks, @"循環切換目前行書籤", @selector(toggleBookmark:), Key(NSF2FunctionKey), C);
     Item(bookmarks, @"下一個書籤", @selector(nextBookmark:), Key(NSF2FunctionKey), O);
@@ -318,6 +383,14 @@ static EditorWindowController *FrontEditor(void) {
     NSMenu *block = Submenu(edit, @"區塊編輯");
     Item(block, @"在選取範圍前後加入文字…", @selector(encloseSelection:), nil);
     Item(block, @"複製選取範圍", @selector(duplicateSelection:), nil);
+    Sep(block);
+    Item(block, @"以括號包住選取範圍", @selector(embraceSelection:), nil);
+    Item(block, @"移除游標處的括號", @selector(unwrapBrackets:), nil);
+    Item(block, @"移除游標處的引號", @selector(unwrapQuotes:), nil);
+    NSMenu *multi = Submenu(edit, @"選取範圍編輯");
+    Item(multi, @"編輯選取範圍", @selector(editOccurrences:), @"d", C | K);
+    Item(multi, @"編輯選取範圍（不限單字）", @selector(editOccurrencesAnywhere:), nil);
+    Item(multi, @"編輯目前行的選取範圍", @selector(editOccurrencesInLine:), nil);
     NSMenu *comment = Submenu(edit, @"註解");
     Item(comment, @"切換行註解", @selector(toggleLineComment:), @"/");
     Item(comment, @"區塊註解", @selector(toggleBlockComment:), @"/", C | O);
@@ -329,12 +402,14 @@ static EditorWindowController *FrontEditor(void) {
     NSMenu *view = Submenu(main, @"檢視");
     Item(view, @"進入全螢幕", @selector(toggleFullScreen:), @"f", C | K);
     Item(view, @"最上層顯示", @selector(toggleAlwaysOnTop:), nil);
+    Item(view, @"透明模式", @selector(toggleTransparency:), nil);
     Sep(view);
     Item(view, @"工具列", @selector(toggleToolbarVisible:), @"t", C | O);
     Item(view, @"自訂工具列…", @selector(customizeToolbar:), nil);
     Item(view, @"重設工具列", @selector(resetToolbar:), nil);
     Item(view, @"狀態列", @selector(toggleStatusBar:), nil);
     Item(view, @"行號", @selector(toggleLineNumbers:), nil);
+    Item(view, @"起始行號…", @selector(setStartingLineNumber:), nil);
     Item(view, @"顯示書籤欄", @selector(toggleBookmarkMargin:), nil);
     Item(view, @"縮排輔助線", @selector(toggleIndentGuides:), nil);
     Item(view, @"長行標記", @selector(toggleLongLineMarker:), nil);
@@ -345,7 +420,11 @@ static EditorWindowController *FrontEditor(void) {
     Sep(view);
     Item(view, @"標示對應括號", @selector(toggleMatchBraces:), nil);
     Item(view, @"醒目提示目前行", @selector(toggleHighlightLine:), nil);
-    Item(view, @"醒目提示相同文字", @selector(toggleHighlightSelection:), nil);
+    NSMenu *same = Submenu(view, @"醒目提示目前選取範圍");
+    Item(same, @"停用", @selector(setHighlightMode:), nil, 0, N2HighlightOff);
+    Item(same, @"單字", @selector(setHighlightMode:), nil, 0, N2HighlightWord);
+    Item(same, @"選取範圍", @selector(setHighlightMode:), nil, 0, N2HighlightSelection);
+    Item(same, @"未選取時標示單字", @selector(setHighlightMode:), nil, 0, N2HighlightWordNoSelection);
     Item(view, @"反向色彩", @selector(toggleInvertColors:), nil);
     Sep(view);
     NSMenu *split = Submenu(view, @"分割視窗");
@@ -354,6 +433,9 @@ static EditorWindowController *FrontEditor(void) {
     Item(split, @"左右分割", @selector(splitVertical:), nil);
     Sep(view);
     NSMenu *outline = Submenu(view, @"大綱");
+    Item(outline, @"顯示大綱", @selector(showOutline:), nil);
+    Item(outline, @"移至上層", @selector(goToParentBlock:), Key(NSF10FunctionKey), S);
+    Sep(outline);
     Item(outline, @"顯示折疊邊界", @selector(toggleCodeFolding:), nil);
     Item(outline, @"折疊／展開目前區塊", @selector(toggleFoldBlock:), nil);
     Item(outline, @"展開所有區塊", @selector(expandAllFolds:), nil);
@@ -369,6 +451,13 @@ static EditorWindowController *FrontEditor(void) {
     Sep(insert);
     Item(insert, @"檔案名稱", @selector(insertFileName:), nil);
     Item(insert, @"路徑與檔案名稱", @selector(insertFilePath:), nil);
+    Sep(insert);
+    Item(insert, @"隨機數字", @selector(insertRandomNumber:), nil);
+    Item(insert, @"HTML/XML 標籤…", @selector(insertHtmlTag:), @"x", C | K);
+    Item(insert, @"編碼識別標記", @selector(insertEncodingName:), nil);
+    Sep(insert);
+    Item(insert, @"圖片轉文字…", @selector(showImageText:), nil);
+    N2BuildSystemInfoMenu(Submenu(insert, @"系統資訊"));
 
     // 格式
     NSMenu *format = Submenu(main, @"格式");
@@ -424,6 +513,7 @@ static EditorWindowController *FrontEditor(void) {
     Item(money, @"數字轉中文大寫金額", @selector(moneyFinancial:), nil);
     NSMenu *sort = Submenu(format, @"對齊與排序");
     Item(sort, @"修改行…", @selector(modifyLines:), nil);
+    Item(sort, @"對齊行…", @selector(alignLines:), nil);
     Item(sort, @"排序／移除重複行…", @selector(sortLines:), nil);
 
     // 工具
@@ -471,6 +561,18 @@ static EditorWindowController *FrontEditor(void) {
     NSMenu *json = Submenu(tools, @"JSON 處理");
     Item(json, @"格式化 JSON", @selector(formatJsonPretty:), nil);
     Item(json, @"壓縮 JSON", @selector(formatJsonMinify:), nil);
+    NSMenu *eval = Submenu(tools, @"計算數學運算式");
+    Item(eval, @"停用", @selector(setEvalMode:), nil, 0, N2EvalOff);
+    Item(eval, @"目前選取範圍", @selector(setEvalMode:), nil, 0, N2EvalSelection);
+    Item(eval, @"目前選取範圍或目前行", @selector(setEvalMode:), nil, 0, N2EvalLine);
+    Sep(eval);
+    Item(eval, @"複製結果", @selector(copyEvalResult:), nil);
+    Sep(tools);
+    NSMenu *external = Submenu(tools, @"外部工具");
+    Item(external, @"執行文件", @selector(launchDocument:), nil);
+    Item(external, @"開啟方式…", @selector(openWithApplication:), nil);
+    Item(external, @"執行命令…", @selector(runCommand:), nil);
+    N2BuildStartMenu(Submenu(external, @"開始"));
 
     // 視窗
     NSMenu *window = Submenu(main, @"視窗");
@@ -500,6 +602,8 @@ static EditorWindowController *FrontEditor(void) {
 
     // 說明
     NSMenu *help = Submenu(main, @"說明");
+    Item(help, @"使用手冊…", @selector(openWebsite:), nil);
+    Item(help, @"官方網站", @selector(openWebsite:), nil);
     NSApp.helpMenu = help;
 
     NSApp.mainMenu = main;

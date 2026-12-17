@@ -39,9 +39,10 @@ typedef NS_ENUM(NSInteger, N2CryptoState) {
 @property (nonatomic, strong) N2ArchiveLink *archiveLink;
 @property (nonatomic, readonly) BOOL isImageDocument;   // 檔案是 JPG／PNG／WebP（文字內嵌在圖片區塊）
 
-// 雲端 X60 檔案（R159～R166）：沒有本機路徑，⌘S 以原密碼 EXES 加密後存回雲端
+// 雲端 X60 檔案（R159～R172）：沒有本機路徑，⌘S 以原密碼 EXES 加密後存回雲端
 @property (nonatomic, strong) N2CloudFile *cloud;
 @property (nonatomic, copy) NSData *cloudInitialState;   // EXES 加密前的書籤與檢視（存到雲端時作為初始逐檔設定）
+- (void)becomeCloudFile:(N2CloudFile *)file;             // 另存到雲端成功：不再指向本機檔案、壓縮檔或圖片
 - (void)loadCloudCiphertext:(NSData *)cipher;            // 放入下載的密文（開啟後詢問密碼）
 
 // 載入原始位元組（版本歷史還原／開啟複本用）

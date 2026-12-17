@@ -116,6 +116,19 @@
   "ru": "Зашифровать EXES…",
   "zh-Hans": "EXES 加密…"
  },
+ "EXES 加密文件 (.x60)": {
+  "de": "EXES-Datei (.x60)",
+  "en": "EXES encrypted file (.x60)",
+  "es": "Archivo EXES (.x60)",
+  "fr": "Fichier chiffré EXES (.x60)",
+  "it": "File EXES (.x60)",
+  "ja": "EXES 暗号化ファイル (.x60)",
+  "ko": "EXES 암호화 파일 (.x60)",
+  "pl": "Plik EXES (.x60)",
+  "pt-BR": "Arquivo EXES (.x60)",
+  "ru": "Файл EXES (.x60)",
+  "zh-Hans": "EXES 加密文件 (.x60)"
+ },
  "EXES 解密…": {
   "de": "EXES entschlüsseln…",
   "en": "EXES Decrypt…",
@@ -363,6 +376,19 @@
   "ru": "Основные",
   "zh-Hans": "通用"
  },
+ "上一個": {
+  "de": "Zurück",
+  "en": "Back",
+  "es": "Atrás",
+  "fr": "Précédent",
+  "it": "Indietro",
+  "ja": "戻る",
+  "ko": "뒤로",
+  "pl": "Wstecz",
+  "pt-BR": "Voltar",
+  "ru": "Назад",
+  "zh-Hans": "后退"
+ },
  "上一個分頁": {
   "de": "Vorheriger Tab",
   "en": "Previous Tab",
@@ -454,6 +480,19 @@
   "ru": "Переместить вверх",
   "zh-Hans": "上移"
  },
+ "下一個": {
+  "de": "Vorwärts",
+  "en": "Forward",
+  "es": "Adelante",
+  "fr": "Suivant",
+  "it": "Avanti",
+  "ja": "進む",
+  "ko": "앞으로",
+  "pl": "Dalej",
+  "pt-BR": "Avançar",
+  "ru": "Вперёд",
+  "zh-Hans": "前进"
+ },
  "下一個分頁": {
   "de": "Nächster Tab",
   "en": "Next Tab",
@@ -492,6 +531,19 @@
   "pt-BR": "Mover linha para baixo",
   "ru": "Переместить вниз",
   "zh-Hans": "下移"
+ },
+ "下載到本地硬碟…": {
+  "de": "Auf lokalen Datenträger herunterladen…",
+  "en": "Download to local disk…",
+  "es": "Descargar al disco local…",
+  "fr": "Télécharger sur le disque local…",
+  "it": "Scarica sul disco locale…",
+  "ja": "ローカルディスクにダウンロード…",
+  "ko": "로컬 디스크에 다운로드…",
+  "pl": "Pobierz na dysk lokalny…",
+  "pt-BR": "Baixar para o disco local…",
+  "ru": "Скачать на локальный диск…",
+  "zh-Hans": "下载到本地硬盘…"
  },
  "不分割": {
   "de": "Nicht teilen",
@@ -609,6 +661,19 @@
   "pt-BR": "Recarregar com detecção automática de codificação",
   "it": "Ricarica rilevando automaticamente la codifica",
   "pl": "Wczytaj ponownie z automatycznym wykrywaniem kodowania"
+ },
+ "伺服器": {
+  "de": "Server",
+  "en": "Server",
+  "es": "Servidor",
+  "fr": "Serveur",
+  "it": "Server",
+  "ja": "サーバー",
+  "ko": "서버",
+  "pl": "Serwer",
+  "pt-BR": "Servidor",
+  "ru": "Сервер",
+  "zh-Hans": "服务器"
  },
  "伺服器回應有誤或未完成操作。": {
   "en": "The server response was invalid or the operation failed.",
@@ -778,6 +843,19 @@
   "pt-BR": "Espaço ideográfico",
   "ru": "Идеографический пробел",
   "zh-Hans": "全角空格"
+ },
+ "全桌面灰階": {
+  "de": "Graustufen für den gesamten Desktop",
+  "en": "Full desktop grayscale",
+  "es": "Escritorio en escala de grises",
+  "fr": "Bureau en niveaux de gris",
+  "it": "Desktop in scala di grigi",
+  "ja": "デスクトップ全体のグレースケール",
+  "ko": "전체 바탕 화면 회색조",
+  "pl": "Pulpit w skali szarości",
+  "pt-BR": "Área de trabalho em tons de cinza",
+  "ru": "Оттенки серого для всего рабочего стола",
+  "zh-Hans": "全桌面灰度"
  },
  "全選": {
   "de": "Alles auswählen",
@@ -1143,6 +1221,19 @@
   "ru": "Пробел",
   "zh-Hans": "半角空格"
  },
+ "原始空間": {
+  "de": "Ursprünglicher Speicher",
+  "en": "Original space",
+  "es": "Espacio de origen",
+  "fr": "Espace d’origine",
+  "it": "Spazio di origine",
+  "ja": "元の領域",
+  "ko": "원래 공간",
+  "pl": "Miejsce źródłowe",
+  "pt-BR": "Espaço de origem",
+  "ru": "Исходное хранилище",
+  "zh-Hans": "原始空间"
+ },
  "反向色彩": {
   "de": "Farben umkehren",
   "en": "Invert Colors",
@@ -1233,6 +1324,19 @@
   "pt-BR": "Primeira Letra da Frase Maiúscula",
   "ru": "Как в предложениях",
   "zh-Hans": "句首大写"
+ },
+ "另存到雲端…": {
+  "de": "In der Cloud speichern unter…",
+  "en": "Save As to Cloud…",
+  "es": "Guardar como en la nube…",
+  "fr": "Enregistrer sous dans le cloud…",
+  "it": "Salva con nome nel cloud…",
+  "ja": "クラウドに名前を付けて保存…",
+  "ko": "클라우드에 다른 이름으로 저장…",
+  "pl": "Zapisz jako w chmurze…",
+  "pt-BR": "Salvar como na nuvem…",
+  "ru": "Сохранить как в облако…",
+  "zh-Hans": "另存到云端…"
  },
  "另存新檔…": {
   "de": "Sichern unter…",
@@ -1676,19 +1780,6 @@
   "ru": "Размер",
   "zh-Hans": "字号"
  },
- "存到雲端…": {
-  "en": "Save to Cloud…",
-  "ja": "クラウドに保存…",
-  "zh-Hans": "保存到云端…",
-  "ko": "클라우드에 저장…",
-  "fr": "Enregistrer dans le cloud…",
-  "de": "In der Cloud speichern…",
-  "ru": "Сохранить в облаке…",
-  "es": "Guardar en la nube…",
-  "pt-BR": "Salvar na nuvem…",
-  "it": "Salva nel cloud…",
-  "pl": "Zapisz w chmurze…"
- },
  "安全刪除目前檔案…": {
   "de": "Aktuelle Datei sicher löschen…",
   "en": "Securely Delete Current File…",
@@ -1701,6 +1792,19 @@
   "pt-BR": "Exclusão segura de arquivo…",
   "ru": "Безопасно удалить текущий файл…",
   "zh-Hans": "安全删除当前文件…"
+ },
+ "官方測試伺服器": {
+  "de": "Offizieller Testserver",
+  "en": "Official Test Server",
+  "es": "Servidor oficial de pruebas",
+  "fr": "Serveur de test officiel",
+  "it": "Server di prova ufficiale",
+  "ja": "公式テストサーバー",
+  "ko": "공식 테스트 서버",
+  "pl": "Oficjalny serwer testowy",
+  "pt-BR": "Servidor de teste oficial",
+  "ru": "Официальный тестовый сервер",
+  "zh-Hans": "官方测试服务器"
  },
  "定位字元寬度：": {
   "de": "Tabulatorbreite:",
@@ -2495,6 +2599,19 @@
   "it": "Sposta cartella in…",
   "pl": "Przenieś folder do…"
  },
+ "改名或換位置": {
+  "de": "Name oder Ordner ändern",
+  "en": "Change name or location",
+  "es": "Cambiar nombre o ubicación",
+  "fr": "Changer le nom ou le dossier",
+  "it": "Cambia nome o posizione",
+  "ja": "名前または場所を変更",
+  "ko": "이름 또는 위치 변경",
+  "pl": "Zmień nazwę lub folder",
+  "pt-BR": "Alterar nome ou local",
+  "ru": "Изменить имя или папку",
+  "zh-Hans": "改名或更换位置"
+ },
  "放大": {
   "de": "Vergrößern",
   "en": "Zoom In",
@@ -2612,6 +2729,19 @@
   "ru": "Новый",
   "zh-Hans": "新建"
  },
+ "新增 EXES 加密檔（.x60）…": {
+  "de": "Neue EXES-verschlüsselte Datei (.x60)…",
+  "en": "New EXES encrypted file (.x60)…",
+  "es": "Nuevo archivo cifrado EXES (.x60)…",
+  "fr": "Nouveau fichier chiffré EXES (.x60)…",
+  "it": "Nuovo file cifrato EXES (.x60)…",
+  "ja": "EXES 暗号化ファイル (.x60) の新規作成…",
+  "ko": "새 EXES 암호화 파일 (.x60)…",
+  "pl": "Nowy plik szyfrowany EXES (.x60)…",
+  "pt-BR": "Novo arquivo criptografado EXES (.x60)…",
+  "ru": "Создать зашифрованный файл EXES (.x60)…",
+  "zh-Hans": "新建 EXES 加密文件（.x60）…"
+ },
  "新增分頁": {
   "de": "Neuer Tab",
   "en": "New Tab",
@@ -2676,6 +2806,19 @@
   "pt-BR": "Nova pasta…",
   "it": "Nuova cartella…",
   "pl": "Nowy folder…"
+ },
+ "新增雲端空間": {
+  "de": "Cloud-Speicher hinzufügen",
+  "en": "Add cloud space",
+  "es": "Añadir espacio en la nube",
+  "fr": "Ajouter un espace cloud",
+  "it": "Aggiungi spazio cloud",
+  "ja": "クラウド領域を追加",
+  "ko": "클라우드 공간 추가",
+  "pl": "Dodaj miejsce w chmurze",
+  "pt-BR": "Adicionar espaço na nuvem",
+  "ru": "Добавить хранилище",
+  "zh-Hans": "添加云端空间"
  },
  "新文件換行：": {
   "de": "Zeilenenden neuer Dokumente:",
@@ -2832,6 +2975,19 @@
   "pt-BR": "Serviços",
   "ru": "Службы",
   "zh-Hans": "服务"
+ },
+ "本機已有同名檔案。要覆蓋嗎？": {
+  "de": "Eine lokale Datei mit diesem Namen ist bereits vorhanden. Soll sie überschrieben werden?",
+  "en": "A local file with this name already exists. Overwrite it?",
+  "es": "Ya existe un archivo local con este nombre. ¿Quieres sobrescribirlo?",
+  "fr": "Un fichier local du même nom existe déjà. Voulez-vous le remplacer ?",
+  "it": "Esiste già un file locale con questo nome. Vuoi sovrascriverlo?",
+  "ja": "同名のローカルファイルが既にあります。上書きしますか？",
+  "ko": "같은 이름의 로컬 파일이 이미 있습니다. 덮어쓰시겠습니까?",
+  "pl": "Lokalny plik o tej nazwie już istnieje. Czy go zastąpić?",
+  "pt-BR": "Já existe um arquivo local com esse nome. Deseja sobrescrevê-lo?",
+  "ru": "Локальный файл с таким именем уже существует. Перезаписать его?",
+  "zh-Hans": "本地已有同名文件。要覆盖吗？"
  },
  "根目錄": {
   "en": "Root",
@@ -3327,6 +3483,19 @@
   "it": "Impossibile salvare le impostazioni del file. Rimangono attive finché il file è aperto.",
   "pl": "Nie można zapisać ustawień pliku. Obowiązują, dopóki jest otwarty."
  },
+ "無法切換全桌面灰階。": {
+  "de": "Die Graustufen für den Desktop konnten nicht umgeschaltet werden.",
+  "en": "Unable to toggle grayscale for the desktop.",
+  "es": "No se pudo cambiar la escala de grises del escritorio.",
+  "fr": "Impossible de basculer le bureau en niveaux de gris.",
+  "it": "Impossibile attivare o disattivare la scala di grigi del desktop.",
+  "ja": "デスクトップのグレースケールを切り替えられませんでした。",
+  "ko": "전체 바탕 화면의 회색조를 전환할 수 없습니다.",
+  "pl": "Nie można przełączyć skali szarości pulpitu.",
+  "pt-BR": "Não foi possível alternar os tons de cinza da área de trabalho.",
+  "ru": "Не удалось переключить оттенки серого для рабочего стола.",
+  "zh-Hans": "无法切换全桌面灰度。"
+ },
  "無法安全辨識這份 HTML 的標籤結構，原文件未變更。請檢查 HTML。": {
   "de": "Die Tag-Struktur dieses HTML kann nicht sicher erkannt werden. Das Dokument wurde nicht geändert. Bitte prüfen Sie das HTML.",
   "en": "The tag structure of this HTML cannot be recognized safely. The document was not changed. Please check the HTML.",
@@ -3365,6 +3534,19 @@
   "pt-BR": "Não foi possível concluir a pesquisa. Os marcadores existentes foram mantidos.",
   "ru": "Не удалось завершить поиск. Существующие закладки сохранены.",
   "zh-Hans": "无法完成搜索。已保留原有书签。"
+ },
+ "無法將下載的檔案儲存到本機。請確認儲存位置及寫入權限。": {
+  "de": "Die heruntergeladene Datei konnte nicht gespeichert werden. Prüfen Sie den Speicherort und die Schreibberechtigungen.",
+  "en": "Could not save the downloaded file. Check the destination and write permissions.",
+  "es": "No se pudo guardar el archivo descargado. Comprueba el destino y los permisos de escritura.",
+  "fr": "Impossible d’enregistrer le fichier téléchargé. Vérifiez la destination et les droits d’écriture.",
+  "it": "Impossibile salvare il file scaricato. Controlla la destinazione e le autorizzazioni di scrittura.",
+  "ja": "ダウンロードしたファイルを保存できませんでした。保存先と書き込み権限を確認してください。",
+  "ko": "다운로드한 파일을 저장할 수 없습니다. 저장 위치와 쓰기 권한을 확인하세요.",
+  "pl": "Nie można zapisać pobranego pliku. Sprawdź miejsce docelowe i uprawnienia do zapisu.",
+  "pt-BR": "Não foi possível salvar o arquivo baixado. Verifique o destino e as permissões de gravação.",
+  "ru": "Не удалось сохранить скачанный файл. Проверьте папку назначения и права на запись.",
+  "zh-Hans": "无法将下载的文件保存到本地。请检查保存位置和写入权限。"
  },
  "無法建立排版畫布。": {
   "de": "Die Layoutfläche kann nicht erstellt werden.",
@@ -3521,6 +3703,19 @@
   "pt-BR": "Confirmar destino do envio",
   "it": "Conferma destinazione caricamento",
   "pl": "Potwierdź miejsce przesłania"
+ },
+ "移除": {
+  "de": "Entfernen",
+  "en": "Remove",
+  "es": "Quitar",
+  "fr": "Retirer",
+  "it": "Rimuovi",
+  "ja": "削除",
+  "ko": "제거",
+  "pl": "Usuń",
+  "pt-BR": "Remover",
+  "ru": "Удалить",
+  "zh-Hans": "移除"
  },
  "移除 HTML 標籤": {
   "de": "HTML-Tags entfernen",
@@ -4419,6 +4614,19 @@
   "it": "Inserisci un nome valido senza l’estensione .x60.",
   "pl": "Wpisz prawidłową nazwę bez rozszerzenia .x60."
  },
+ "請輸入雲端空間的顯示名稱。": {
+  "de": "Geben Sie einen Namen für diesen Cloud-Speicher ein.",
+  "en": "Enter a display name for this cloud space.",
+  "es": "Escriba un nombre para este espacio en la nube.",
+  "fr": "Saisissez un nom pour cet espace cloud.",
+  "it": "Inserisci un nome per questo spazio cloud.",
+  "ja": "クラウド領域の表示名を入力してください。",
+  "ko": "이 클라우드 공간의 표시 이름을 입력하세요.",
+  "pl": "Wpisz nazwę tego miejsca w chmurze.",
+  "pt-BR": "Digite um nome para este espaço na nuvem.",
+  "ru": "Введите имя облачного хранилища.",
+  "zh-Hans": "请输入云端空间的显示名称。"
+ },
  "請選擇這個資料夾及其子資料夾以外的位置。": {
   "en": "Choose a destination outside this folder and its subfolders.",
   "ja": "このフォルダーとそのサブフォルダー以外を選択してください。",
@@ -4483,6 +4691,19 @@
   "pt-BR": "Pasta",
   "ru": "Папка",
   "zh-Hans": "文件夹"
+ },
+ "資料夾樹": {
+  "de": "Ordnerbaum",
+  "en": "Folder tree",
+  "es": "Árbol de carpetas",
+  "fr": "Arborescence",
+  "it": "Albero cartelle",
+  "ja": "フォルダー ツリー",
+  "ko": "폴더 트리",
+  "pl": "Drzewo folderów",
+  "pt-BR": "Árvore de pastas",
+  "ru": "Дерево папок",
+  "zh-Hans": "文件夹树"
  },
  "路徑": {
   "en": "Path",
@@ -4627,6 +4848,19 @@
   "ru": "Настройки подключения…",
   "zh-Hans": "连接设置…"
  },
+ "連線中…": {
+  "de": "Verbindung wird aufgebaut…",
+  "en": "Connecting…",
+  "es": "Conectando…",
+  "fr": "Connexion…",
+  "it": "Connessione…",
+  "ja": "接続中…",
+  "ko": "연결 중…",
+  "pl": "Łączenie…",
+  "pt-BR": "Conectando…",
+  "ru": "Подключение…",
+  "zh-Hans": "连接中…"
+ },
  "連線失敗或逾時，請檢查 API 路徑與連線。": {
   "en": "Connection failed or timed out. Check the API path and network.",
   "ja": "接続に失敗したかタイムアウトしました。API パスと通信を確認してください。",
@@ -4639,6 +4873,19 @@
   "pt-BR": "Falha ou tempo esgotado. Verifique o caminho da API e a rede.",
   "it": "Connessione non riuscita o scaduta. Controlla il percorso API e la rete.",
   "pl": "Błąd lub limit czasu. Sprawdź ścieżkę API i sieć."
+ },
+ "連線測試": {
+  "de": "Verbindung testen",
+  "en": "Test connection",
+  "es": "Probar conexión",
+  "fr": "Tester la connexion",
+  "it": "Prova connessione",
+  "ja": "接続テスト",
+  "ko": "연결 테스트",
+  "pl": "Sprawdź połączenie",
+  "pt-BR": "Testar conexão",
+  "ru": "Проверить связь",
+  "zh-Hans": "连接测试"
  },
  "進入全螢幕": {
   "de": "Vollbildmodus",
@@ -5160,6 +5407,19 @@
   "it": "Il file o le sue impostazioni sono cambiati. Le tue impostazioni non sono state salvate.",
   "pl": "Plik lub jego ustawienia uległy zmianie. Twoje ustawienia nie zostały zapisane."
  },
+ "雲端空間": {
+  "de": "Cloud-Speicher",
+  "en": "Cloud space",
+  "es": "Espacio en la nube",
+  "fr": "Espace cloud",
+  "it": "Spazio cloud",
+  "ja": "クラウド領域",
+  "ko": "클라우드 공간",
+  "pl": "Miejsce w chmurze",
+  "pt-BR": "Espaço na nuvem",
+  "ru": "Облачное хранилище",
+  "zh-Hans": "云端空间"
+ },
  "雲端設定": {
   "en": "Cloud settings",
   "ja": "クラウド設定",
@@ -5276,6 +5536,19 @@
   "pt-BR": "Tipo",
   "it": "Tipo",
   "pl": "Typ"
+ },
+ "顯示名稱": {
+  "de": "Anzeigename",
+  "en": "Display name",
+  "es": "Nombre visible",
+  "fr": "Nom affiché",
+  "it": "Nome visualizzato",
+  "ja": "表示名",
+  "ko": "표시 이름",
+  "pl": "Nazwa wyświetlana",
+  "pt-BR": "Nome de exibição",
+  "ru": "Отображаемое имя",
+  "zh-Hans": "显示名称"
  },
  "顯示字元與符號": {
   "de": "Zeichen anzeigen",
@@ -5458,5 +5731,1547 @@
   "pt-BR": "Preto",
   "ru": "Чёрный",
   "zh-Hans": "黑色"
+ },
+ "ARP 快取": {
+  "de": "ARP-Cache",
+  "en": "ARP cache",
+  "es": "Caché ARP",
+  "fr": "Cache ARP",
+  "it": "Cache ARP",
+  "ja": "ARP キャッシュ",
+  "ko": "ARP 캐시",
+  "pl": "Pamięć podręczna ARP",
+  "pt-BR": "Cache ARP",
+  "ru": "Кэш ARP",
+  "zh-Hans": "ARP 缓存"
+ },
+ "DNS 查詢…": {
+  "de": "DNS-Abfrage…",
+  "en": "DNS lookup…",
+  "es": "Consulta DNS…",
+  "fr": "Recherche DNS…",
+  "it": "Ricerca DNS…",
+  "ja": "DNS 検索…",
+  "ko": "DNS 조회…",
+  "pl": "Zapytanie DNS…",
+  "pt-BR": "Consulta DNS…",
+  "ru": "Запрос DNS…",
+  "zh-Hans": "DNS 查询…"
+ },
+ "HTML/XML 標籤…": {
+  "de": "HTML/XML-Tag…",
+  "en": "HTML/XML tag…",
+  "es": "Etiqueta HTML/XML…",
+  "fr": "Balise HTML/XML…",
+  "it": "Tag HTML/XML…",
+  "ja": "HTML/XML タグ…",
+  "ko": "HTML/XML 태그…",
+  "pl": "Znacznik HTML/XML…",
+  "pt-BR": "Tag HTML/XML…",
+  "ru": "Тег HTML/XML…",
+  "zh-Hans": "HTML/XML 标签…"
+ },
+ "TCP 連線測試…": {
+  "de": "TCP-Verbindungstest…",
+  "en": "TCP connection test…",
+  "es": "Prueba de conexión TCP…",
+  "fr": "Test de connexion TCP…",
+  "it": "Test connessione TCP…",
+  "ja": "TCP 接続テスト…",
+  "ko": "TCP 연결 테스트…",
+  "pl": "Test połączenia TCP…",
+  "pt-BR": "Teste de conexão TCP…",
+  "ru": "Проверка TCP-соединения…",
+  "zh-Hans": "TCP 连接测试…"
+ },
+ "交換選取內容與剪貼簿": {
+  "de": "Auswahl und Zwischenablage tauschen",
+  "en": "Swap selection and clipboard",
+  "es": "Intercambiar selección y portapapeles",
+  "fr": "Échanger sélection et presse-papiers",
+  "it": "Scambia selezione e appunti",
+  "ja": "選択範囲とクリップボードを交換",
+  "ko": "선택 영역과 클립보드 맞바꾸기",
+  "pl": "Zamień zaznaczenie ze schowkiem",
+  "pt-BR": "Trocar seleção e área de transferência",
+  "ru": "Поменять выделение и буфер обмена",
+  "zh-Hans": "交换选取内容与剪贴板"
+ },
+ "以括號包住選取範圍": {
+  "de": "Auswahl einklammern",
+  "en": "Enclose selection in brackets",
+  "es": "Encerrar selección entre paréntesis",
+  "fr": "Entourer la sélection de parenthèses",
+  "it": "Racchiudi selezione tra parentesi",
+  "ja": "選択範囲を括弧で囲む",
+  "ko": "선택 영역을 괄호로 감싸기",
+  "pl": "Ujmij zaznaczenie w nawiasy",
+  "pt-BR": "Colocar seleção entre delimitadores",
+  "ru": "Заключить выделение в скобки",
+  "zh-Hans": "以括号包住选取范围"
+ },
+ "使用手冊…": {
+  "de": "Benutzerhandbuch…",
+  "en": "User manual…",
+  "es": "Manual de usuario…",
+  "fr": "Manuel d’utilisation…",
+  "it": "Manuale utente…",
+  "ja": "ユーザーマニュアル…",
+  "ko": "사용 설명서…",
+  "pl": "Instrukcja użytkownika…",
+  "pt-BR": "Manual do usuário…",
+  "ru": "Руководство пользователя…",
+  "zh-Hans": "使用手册…"
+ },
+ "停用": {
+  "de": "Deaktivieren",
+  "en": "Disable",
+  "es": "Desactivar",
+  "fr": "Désactiver",
+  "it": "Disabilita",
+  "ja": "無効",
+  "ko": "사용 안 함",
+  "pl": "Wyłącz",
+  "pt-BR": "Desativar",
+  "ru": "Отключить",
+  "zh-Hans": "停用"
+ },
+ "僅檔案名稱": {
+  "de": "Nur Dateiname",
+  "en": "File name only",
+  "es": "Solo el nombre del archivo",
+  "fr": "Nom du fichier seul",
+  "it": "Solo nome del file",
+  "ja": "ファイル名のみ",
+  "ko": "파일 이름만",
+  "pl": "Tylko nazwa pliku",
+  "pt-BR": "Somente o nome do arquivo",
+  "ru": "Только имя файла",
+  "zh-Hans": "仅文件名称"
+ },
+ "優先關閉目前的分割檢視": {
+  "de": "Aktuelle Teilansicht bevorzugt schließen",
+  "en": "Prefer closing the current split view",
+  "es": "Cerrar primero la vista dividida actual",
+  "fr": "Fermer d’abord le volet actuel",
+  "it": "Preferisci chiudere la vista divisa corrente",
+  "ja": "現在の分割ビューを優先して閉じる",
+  "ko": "현재 분할 창 먼저 닫기",
+  "pl": "Najpierw zamykaj bieżący podzielony widok",
+  "pt-BR": "Preferir fechar a divisão atual",
+  "ru": "Сначала закрывать текущую панель",
+  "zh-Hans": "优先关闭目前的分割检视"
+ },
+ "儲存複本…": {
+  "de": "Kopie speichern…",
+  "en": "Save a Copy…",
+  "es": "Guardar copia…",
+  "fr": "Enregistrer une copie…",
+  "it": "Salva copia…",
+  "ja": "コピーを保存…",
+  "ko": "복사본 저장…",
+  "pl": "Zapisz kopię…",
+  "pt-BR": "Salvar Cópia…",
+  "ru": "Сохранить копию…",
+  "zh-Hans": "保存复本…"
+ },
+ "全部複製": {
+  "de": "Alles kopieren",
+  "en": "Copy all",
+  "es": "Copiar todo",
+  "fr": "Tout copier",
+  "it": "Copia tutto",
+  "ja": "すべてコピー",
+  "ko": "모두 복사",
+  "pl": "Kopiuj wszystko",
+  "pt-BR": "Copiar Tudo",
+  "ru": "Копировать всё",
+  "zh-Hans": "全部复制"
+ },
+ "加入目前檔案…": {
+  "de": "Aktuelle Datei hinzufügen…",
+  "en": "Add current file…",
+  "es": "Añadir el archivo actual…",
+  "fr": "Ajouter le fichier actuel…",
+  "it": "Aggiungi file attuale…",
+  "ja": "現在のファイルを追加…",
+  "ko": "현재 파일 추가…",
+  "pl": "Dodaj do Ulubionych…",
+  "pt-BR": "Adicionar o Arquivo Atual…",
+  "ru": "Добавить текущий файл…",
+  "zh-Hans": "加入目前文件…"
+ },
+ "取代下一個": {
+  "de": "Nächsten Treffer ersetzen",
+  "en": "Replace next",
+  "es": "Reemplazar siguiente",
+  "fr": "Remplacer suivant",
+  "it": "Sostituisci successivo",
+  "ja": "次を置換",
+  "ko": "다음 바꾸기",
+  "pl": "Zamień następny",
+  "pt-BR": "Substituir Próximo",
+  "ru": "Заменить далее",
+  "zh-Hans": "替换下一个"
+ },
+ "唯讀": {
+  "de": "Schreibgeschützt",
+  "en": "Read-only",
+  "es": "Solo lectura",
+  "fr": "Lecture seule",
+  "it": "Sola lettura",
+  "ja": "読み取り専用",
+  "ko": "읽기 전용",
+  "pl": "Tylko do odczytu",
+  "pt-BR": "Somente leitura",
+  "ru": "Только чтение",
+  "zh-Hans": "只读"
+ },
+ "單字": {
+  "de": "Wort",
+  "en": "Word",
+  "es": "Word",
+  "fr": "Mot",
+  "it": "Parola",
+  "ja": "単語",
+  "ko": "단어",
+  "pl": "Wyraz",
+  "pt-BR": "Palavra",
+  "ru": "Слово",
+  "zh-Hans": "单字"
+ },
+ "圖片轉文字…": {
+  "de": "Bild in Textkunst…",
+  "en": "Image to text art…",
+  "es": "Imagen a arte de texto…",
+  "fr": "Image en art textuel…",
+  "it": "Immagine in arte testuale…",
+  "ja": "画像を文字アートに変換…",
+  "ko": "이미지를 문자 그림으로…",
+  "pl": "Obraz na grafikę tekstową…",
+  "pt-BR": "Imagem para arte em texto…",
+  "ru": "Изображение в текстовый рисунок…",
+  "zh-Hans": "图片转文字…"
+ },
+ "執行命令…": {
+  "de": "Befehl ausführen…",
+  "en": "Run command…",
+  "es": "Ejecutar comando…",
+  "fr": "Exécuter une commande…",
+  "it": "Esegui comando…",
+  "ja": "コマンドを実行…",
+  "ko": "명령 실행…",
+  "pl": "Wykonaj polecenie…",
+  "pt-BR": "Executar comando…",
+  "ru": "Выполнить команду…",
+  "zh-Hans": "执行命令…"
+ },
+ "執行文件": {
+  "de": "Dokument ausführen",
+  "en": "Execute document",
+  "es": "Ejecutar documento",
+  "fr": "Exécuter le document",
+  "it": "Esegui documento",
+  "ja": "ドキュメントを実行",
+  "ko": "문서 실행",
+  "pl": "Ten dokument",
+  "pt-BR": "Executar Documento",
+  "ru": "Выполнить документ",
+  "zh-Hans": "执行文件"
+ },
+ "完整路徑": {
+  "de": "Vollständiger Pfad",
+  "en": "Full path",
+  "es": "Ruta completa",
+  "fr": "Chemin complet",
+  "it": "Percorso completo",
+  "ja": "完全なパス",
+  "ko": "전체 경로",
+  "pl": "Pełna ścieżka",
+  "pt-BR": "Caminho completo",
+  "ru": "Полный путь",
+  "zh-Hans": "完整路径"
+ },
+ "尋找對應括號": {
+  "de": "Passende Klammer suchen",
+  "en": "Find matching brace",
+  "es": "Buscar coincidencia de llave",
+  "fr": "Rechercher l’accolade associée",
+  "it": "Trova parentesi corrispondente",
+  "ja": "対応する括弧を検索",
+  "ko": "짝 괄호 찾기",
+  "pl": "Znajdź pasujący nawias",
+  "pt-BR": "Localizar Pares de Chaves",
+  "ru": "Найти парную скобку",
+  "zh-Hans": "查找对应括号"
+ },
+ "對齊行…": {
+  "de": "Zeilen ausrichten…",
+  "en": "Align lines…",
+  "es": "Alinear líneas…",
+  "fr": "Aligner les lignes…",
+  "it": "Allinea linee…",
+  "ja": "行を整列…",
+  "ko": "줄 맞춤…",
+  "pl": "Wyrównaj wiersze…",
+  "pt-BR": "Alinhar Linhas…",
+  "ru": "Выровнять строки…",
+  "zh-Hans": "对齐行…"
+ },
+ "找上一個單字": {
+  "de": "Vorheriges Wort suchen",
+  "en": "Find previous word",
+  "es": "Buscar palabra anterior",
+  "fr": "Rechercher le mot précédent",
+  "it": "Trova parola precedente",
+  "ja": "前の単語を検索",
+  "ko": "이전 단어 찾기",
+  "pl": "Znajdź poprzednie słowo",
+  "pt-BR": "Localizar palavra anterior",
+  "ru": "Найти предыдущее слово",
+  "zh-Hans": "找上一个单字"
+ },
+ "找下一個單字": {
+  "de": "Nächstes Wort suchen",
+  "en": "Find next word",
+  "es": "Buscar palabra siguiente",
+  "fr": "Rechercher le mot suivant",
+  "it": "Trova parola successiva",
+  "ja": "次の単語を検索",
+  "ko": "다음 단어 찾기",
+  "pl": "Znajdź następne słowo",
+  "pt-BR": "Localizar próxima palavra",
+  "ru": "Найти следующее слово",
+  "zh-Hans": "找下一个单字"
+ },
+ "按滑鼠右鍵時移動文字游標": {
+  "de": "Cursor bei Rechtsklick versetzen",
+  "en": "Move caret when right-clicking",
+  "es": "Mover cursor al hacer clic derecho",
+  "fr": "Déplacer le curseur au clic droit",
+  "it": "Sposta cursore con clic destro",
+  "ja": "右クリック時にキャレットを移動",
+  "ko": "마우스 오른쪽 클릭 시 커서 이동",
+  "pl": "Przesuń kursor po kliknięciu prawym przyciskiem",
+  "pt-BR": "Mover cursor ao clicar com o botão direito",
+  "ru": "Перемещать курсор при правом щелчке",
+  "zh-Hans": "按鼠标右键时移动文字光标"
+ },
+ "插入取代文字": {
+  "de": "Ersetzungstext einfügen",
+  "en": "Insert replacement text",
+  "es": "Insertar texto de reemplazo",
+  "fr": "Insérer le texte de remplacement",
+  "it": "Inserisci testo sostitutivo",
+  "ja": "置換文字列を挿入",
+  "ko": "바꿀 텍스트 삽입",
+  "pl": "Wstaw tekst zastępczy",
+  "pt-BR": "Inserir texto de substituição",
+  "ru": "Вставить текст замены",
+  "zh-Hans": "插入替换文字"
+ },
+ "插入診斷報告…": {
+  "de": "Diagnosebericht einfügen…",
+  "en": "Insert diagnostic report…",
+  "es": "Insertar informe de diagnóstico…",
+  "fr": "Insérer un rapport de diagnostic…",
+  "it": "Inserisci report diagnostico…",
+  "ja": "診断レポートを挿入…",
+  "ko": "진단 보고서 삽입…",
+  "pl": "Wstaw raport diagnostyczny…",
+  "pt-BR": "Inserir relatório de diagnóstico…",
+  "ru": "Вставить отчёт диагностики…",
+  "zh-Hans": "插入诊断报告…"
+ },
+ "新視窗": {
+  "de": "Neues Fenster",
+  "en": "New window",
+  "es": "Nueva ventana",
+  "fr": "Nouvelle fenêtre",
+  "it": "Nuova finestra",
+  "ja": "新しいウィンドウ",
+  "ko": "새 창",
+  "pl": "Nowe okno",
+  "pt-BR": "Nova Janela",
+  "ru": "Новое окно",
+  "zh-Hans": "新窗口"
+ },
+ "時間同步狀態": {
+  "de": "Status der Zeitsynchronisierung",
+  "en": "Time synchronization status",
+  "es": "Estado de la sincronización horaria",
+  "fr": "État de synchronisation horaire",
+  "it": "Stato sincronizzazione dell'orario",
+  "ja": "時刻同期の状態",
+  "ko": "시간 동기화 상태",
+  "pl": "Stan synchronizacji czasu",
+  "pt-BR": "Status da sincronização de horário",
+  "ru": "Состояние синхронизации времени",
+  "zh-Hans": "时间同步状态"
+ },
+ "最近系統錯誤…": {
+  "de": "Letzte Systemfehler…",
+  "en": "Recent system errors…",
+  "es": "Errores recientes del sistema…",
+  "fr": "Erreurs système récentes…",
+  "it": "Errori recenti di sistema…",
+  "ja": "最近のシステムエラー…",
+  "ko": "최근 시스템 오류…",
+  "pl": "Ostatnie błędy systemu…",
+  "pt-BR": "Erros recentes do sistema…",
+  "ru": "Последние системные ошибки…",
+  "zh-Hans": "最近系统错误…"
+ },
+ "未選取時標示單字": {
+  "de": "Wort ohne Auswahl hervorheben",
+  "en": "Highlight word when no selection",
+  "es": "Resaltar palabra sin selección",
+  "fr": "Surligner le mot sans sélection",
+  "it": "Evidenzia parola senza selezione",
+  "ja": "選択がないとき単語を強調",
+  "ko": "선택 영역이 없으면 단어 강조",
+  "pl": "Podświetl słowo przy braku zaznaczenia",
+  "pt-BR": "Realçar palavra sem seleção",
+  "ru": "Подсветить слово при отсутствии выделения",
+  "zh-Hans": "未选取时标示单字"
+ },
+ "檔案內容…": {
+  "de": "Dateieigenschaften…",
+  "en": "File properties…",
+  "es": "Propiedades del archivo…",
+  "fr": "Propriétés du fichier…",
+  "it": "Proprietà del file…",
+  "ja": "ファイルのプロパティ…",
+  "ko": "파일 속성…",
+  "pl": "Właściwości pliku…",
+  "pt-BR": "Propriedades do arquivo…",
+  "ru": "Свойства файла…",
+  "zh-Hans": "文件内容…"
+ },
+ "檔案名稱與資料夾": {
+  "de": "Dateiname und Ordner",
+  "en": "File name and folder",
+  "es": "Nombre y carpeta",
+  "fr": "Nom du fichier et dossier",
+  "it": "Nome e cartella",
+  "ja": "ファイル名とフォルダー",
+  "ko": "파일 이름 및 폴더",
+  "pl": "Nazwa i folder",
+  "pt-BR": "Nome e pasta",
+  "ru": "Имя файла и папка",
+  "zh-Hans": "文件名称与文件夹"
+ },
+ "清空剪貼簿": {
+  "de": "Zwischenablage leeren",
+  "en": "Clear clipboard",
+  "es": "Vaciar el portapapeles",
+  "fr": "Vider le presse-papiers",
+  "it": "Svuota appunti",
+  "ja": "クリップボードをクリア",
+  "ko": "클립보드 지우기",
+  "pl": "Wyczyść schowek",
+  "pt-BR": "Limpar Área de Transferência",
+  "ru": "Очистить буфер обмена",
+  "zh-Hans": "清空剪贴板"
+ },
+ "無": {
+  "de": "Keine",
+  "en": "None",
+  "es": "Ninguna",
+  "fr": "Aucune",
+  "it": "Nessuna",
+  "ja": "なし",
+  "ko": "없음",
+  "pl": "Brak funkcji",
+  "pt-BR": "Nada",
+  "ru": "Нет",
+  "zh-Hans": "无"
+ },
+ "環境變數": {
+  "de": "Umgebungsvariablen",
+  "en": "Environment variables",
+  "es": "Variables de entorno",
+  "fr": "Variables d’environnement",
+  "it": "Variabili d'ambiente",
+  "ja": "環境変数",
+  "ko": "환경 변수",
+  "pl": "Zmienne środowiskowe",
+  "pt-BR": "Variáveis de ambiente",
+  "ru": "Переменные среды",
+  "zh-Hans": "环境变量"
+ },
+ "目前帳號與權限": {
+  "de": "Aktuelles Konto und Rechte",
+  "en": "Current identity and privileges",
+  "es": "Identidad y privilegios actuales",
+  "fr": "Identité et privilèges actuels",
+  "it": "Identità e privilegi correnti",
+  "ja": "現在のユーザーと権限",
+  "ko": "현재 계정 및 권한",
+  "pl": "Bieżąca tożsamość i uprawnienia",
+  "pt-BR": "Identidade e privilégios atuais",
+  "ru": "Текущая учётная запись и права",
+  "zh-Hans": "当前账户与权限"
+ },
+ "目前選取範圍": {
+  "de": "Aktuelle Auswahl",
+  "en": "Current selection",
+  "es": "Selección actual",
+  "fr": "Sélection actuelle",
+  "it": "Selezione corrente",
+  "ja": "現在の選択範囲",
+  "ko": "현재 선택 영역",
+  "pl": "Bieżące zaznaczenie",
+  "pt-BR": "Seleção atual",
+  "ru": "Текущее выделение",
+  "zh-Hans": "目前选取范围"
+ },
+ "目前選取範圍或目前行": {
+  "de": "Aktuelle Auswahl oder Zeile",
+  "en": "Current selection or line",
+  "es": "Selección o línea actual",
+  "fr": "Sélection ou ligne actuelle",
+  "it": "Selezione o riga corrente",
+  "ja": "現在の選択範囲または行",
+  "ko": "현재 선택 영역 또는 줄",
+  "pl": "Bieżące zaznaczenie lub wiersz",
+  "pt-BR": "Seleção ou linha atual",
+  "ru": "Текущее выделение или строка",
+  "zh-Hans": "目前选取范围或目前行"
+ },
+ "硬體資產資訊": {
+  "de": "Hardwareinventar",
+  "en": "Hardware inventory",
+  "es": "Inventario de hardware",
+  "fr": "Inventaire matériel",
+  "it": "Inventario hardware",
+  "ja": "ハードウェア資産情報",
+  "ko": "하드웨어 자산 정보",
+  "pl": "Spis sprzętu",
+  "pt-BR": "Inventário de hardware",
+  "ru": "Инвентаризация оборудования",
+  "zh-Hans": "硬件资产信息"
+ },
+ "磁碟容量資訊": {
+  "de": "Datenträgerkapazität",
+  "en": "Disk capacity",
+  "es": "Capacidad de disco",
+  "fr": "Capacité des disques",
+  "it": "Capacità disco",
+  "ja": "ディスク容量",
+  "ko": "디스크 용량",
+  "pl": "Pojemność dysku",
+  "pt-BR": "Capacidade do disco",
+  "ru": "Ёмкость дисков",
+  "zh-Hans": "磁盘容量信息"
+ },
+ "移至上層": {
+  "de": "Zum übergeordneten Element",
+  "en": "Go to parent",
+  "es": "Ir al elemento superior",
+  "fr": "Atteindre le parent",
+  "it": "Vai al livello superiore",
+  "ja": "親へ移動",
+  "ko": "상위 항목으로 이동",
+  "pl": "Przejdź do elementu nadrzędnego",
+  "pt-BR": "Ir para o item pai",
+  "ru": "Перейти к родителю",
+  "zh-Hans": "移至上层"
+ },
+ "移除游標處的引號": {
+  "de": "Anführungszeichen am Cursor entfernen",
+  "en": "Remove quotes at caret",
+  "es": "Quitar comillas junto al cursor",
+  "fr": "Supprimer les guillemets au curseur",
+  "it": "Rimuovi virgolette al cursore",
+  "ja": "キャレット位置の引用符を削除",
+  "ko": "커서 위치의 따옴표 제거",
+  "pl": "Usuń cudzysłowy przy kursorze",
+  "pt-BR": "Remover aspas no cursor",
+  "ru": "Удалить кавычки у курсора",
+  "zh-Hans": "移除光标处的引号"
+ },
+ "移除游標處的括號": {
+  "de": "Klammern am Cursor entfernen",
+  "en": "Remove brackets at caret",
+  "es": "Quitar paréntesis junto al cursor",
+  "fr": "Supprimer les parenthèses au curseur",
+  "it": "Rimuovi parentesi al cursore",
+  "ja": "キャレット位置の括弧を削除",
+  "ko": "커서 위치의 괄호 제거",
+  "pl": "Usuń nawiasy przy kursorze",
+  "pt-BR": "Remover delimitadores no cursor",
+  "ru": "Удалить скобки у курсора",
+  "zh-Hans": "移除光标处的括号"
+ },
+ "管理…": {
+  "de": "Verwalten…",
+  "en": "Manage…",
+  "es": "Gestionar…",
+  "fr": "Gérer…",
+  "it": "Gestione…",
+  "ja": "管理…",
+  "ko": "관리…",
+  "pl": "Organizuj Ulubione…",
+  "pt-BR": "Gerenciar…",
+  "ru": "Управление…",
+  "zh-Hans": "管理…"
+ },
+ "系統工具": {
+  "de": "Systemwerkzeuge",
+  "en": "System tools",
+  "es": "Herramientas del sistema",
+  "fr": "Outils système",
+  "it": "Strumenti di sistema",
+  "ja": "システムツール",
+  "ko": "시스템 도구",
+  "pl": "Narzędzia systemowe",
+  "pt-BR": "Ferramentas do sistema",
+  "ru": "Системные инструменты",
+  "zh-Hans": "系统工具"
+ },
+ "系統帳號列表": {
+  "de": "Lokale Benutzerkonten",
+  "en": "Local user accounts",
+  "es": "Cuentas de usuario locales",
+  "fr": "Comptes utilisateurs locaux",
+  "it": "Account utente locali",
+  "ja": "ローカルユーザー一覧",
+  "ko": "로컬 사용자 계정",
+  "pl": "Lokalne konta użytkowników",
+  "pt-BR": "Contas de usuário locais",
+  "ru": "Локальные учётные записи",
+  "zh-Hans": "本地账户列表"
+ },
+ "系統概要": {
+  "de": "Systemübersicht",
+  "en": "System overview",
+  "es": "Resumen del sistema",
+  "fr": "Résumé du système",
+  "it": "Riepilogo del sistema",
+  "ja": "システム概要",
+  "ko": "시스템 개요",
+  "pl": "Przegląd systemu",
+  "pt-BR": "Visão geral do sistema",
+  "ru": "Обзор системы",
+  "zh-Hans": "系统概要"
+ },
+ "系統資訊": {
+  "de": "Systeminformationen",
+  "en": "System information",
+  "es": "Información del sistema",
+  "fr": "Informations système",
+  "it": "Informazioni di sistema",
+  "ja": "システム情報",
+  "ko": "시스템 정보",
+  "pl": "Informacje o systemie",
+  "pt-BR": "Informações do sistema",
+  "ru": "Сведения о системе",
+  "zh-Hans": "系统信息"
+ },
+ "網路卡資訊": {
+  "de": "Netzwerkadapter",
+  "en": "Network adapter information",
+  "es": "Información de adaptadores de red",
+  "fr": "Cartes réseau",
+  "it": "Informazioni sulle schede di rete",
+  "ja": "ネットワークアダプター情報",
+  "ko": "네트워크 어댑터 정보",
+  "pl": "Informacje o kartach sieciowych",
+  "pt-BR": "Informações dos adaptadores de rede",
+  "ru": "Сетевые адаптеры",
+  "zh-Hans": "网卡信息"
+ },
+ "網路聆聽資訊": {
+  "de": "Verbindungen und Programme",
+  "en": "Network listeners and executables",
+  "es": "Puertos en escucha y sus ejecutables",
+  "fr": "Connexions et exécutables",
+  "it": "Porte in ascolto ed eseguibili associati",
+  "ja": "待受接続と実行ファイル",
+  "ko": "수신 연결 및 실행 파일",
+  "pl": "Porty nasłuchu i ich pliki wykonywalne",
+  "pt-BR": "Portas em escuta e respectivos executáveis",
+  "ru": "Соединения и программы",
+  "zh-Hans": "网络侦听及程序信息"
+ },
+ "編碼識別標記": {
+  "de": "Kodierungsmarkierung",
+  "en": "Encoding marker",
+  "es": "Marca de codificación",
+  "fr": "Marqueur d’encodage",
+  "it": "Indicatore di codifica",
+  "ja": "エンコードマーカー",
+  "ko": "인코딩 표시",
+  "pl": "Znacznik kodowania",
+  "pt-BR": "Marcador de codificação",
+  "ru": "Метка кодировки",
+  "zh-Hans": "编码识别标记"
+ },
+ "編輯 hosts 檔案": {
+  "de": "hosts-Datei bearbeiten",
+  "en": "Edit hosts file",
+  "es": "Editar archivo hosts",
+  "fr": "Modifier le fichier hosts",
+  "it": "Modifica file hosts",
+  "ja": "hosts ファイルを編集",
+  "ko": "hosts 파일 편집",
+  "pl": "Edytuj plik hosts",
+  "pt-BR": "Editar arquivo hosts",
+  "ru": "Изменить файл hosts",
+  "zh-Hans": "编辑 hosts 文件"
+ },
+ "編輯目前行的選取範圍": {
+  "de": "Auswahl in aktueller Zeile bearbeiten",
+  "en": "Edit selection on current line",
+  "es": "Editar selección en la línea actual",
+  "fr": "Modifier la sélection sur la ligne actuelle",
+  "it": "Modifica selezione sulla riga corrente",
+  "ja": "現在の行の選択範囲を編集",
+  "ko": "현재 줄의 선택 영역 편집",
+  "pl": "Edytuj zaznaczenie w bieżącym wierszu",
+  "pt-BR": "Editar seleção na linha atual",
+  "ru": "Редактировать выделение текущей строки",
+  "zh-Hans": "编辑目前行的选取范围"
+ },
+ "編輯選取範圍": {
+  "de": "Auswahl bearbeiten",
+  "en": "Edit selection",
+  "es": "Editar selección",
+  "fr": "Modifier la sélection",
+  "it": "Modifica selezione",
+  "ja": "選択範囲を編集",
+  "ko": "선택 영역 편집",
+  "pl": "Edytuj zaznaczenie",
+  "pt-BR": "Editar seleção",
+  "ru": "Редактировать выделение",
+  "zh-Hans": "编辑选取范围"
+ },
+ "編輯選取範圍（不限單字）": {
+  "de": "Auswahl bearbeiten (Wortgrenzen ignorieren)",
+  "en": "Edit selection (ignore word boundaries)",
+  "es": "Editar selección (ignorar límites de palabra)",
+  "fr": "Modifier la sélection (ignorer les limites des mots)",
+  "it": "Modifica selezione (ignora limiti delle parole)",
+  "ja": "選択範囲を編集（単語境界を無視）",
+  "ko": "선택 영역 편집(단어 경계 무시)",
+  "pl": "Edytuj zaznaczenie (ignoruj granice słów)",
+  "pt-BR": "Editar seleção (ignorar limites de palavras)",
+  "ru": "Редактировать выделение (без границ слов)",
+  "zh-Hans": "编辑选取范围（不限单字）"
+ },
+ "自動關閉 HTML/XML 標籤": {
+  "de": "HTML/XML-Tags automatisch schließen",
+  "en": "Auto-close HTML/XML tags",
+  "es": "Cerrar etiquetas HTML/XML automáticamente",
+  "fr": "Fermer automatiquement les balises HTML/XML",
+  "it": "Chiudi automaticamente tag HTML/XML",
+  "ja": "HTML/XML タグを自動的に閉じる",
+  "ko": "HTML/XML 태그 자동 닫기",
+  "pl": "Automatycznie zamykaj znaczniki HTML/XML",
+  "pt-BR": "Fechar tags HTML/XML automaticamente",
+  "ru": "Автозакрытие тегов HTML/XML",
+  "zh-Hans": "自动关闭 HTML/XML 标签"
+ },
+ "處理程序與服務對照": {
+  "de": "Prozesse und Dienste",
+  "en": "Processes and services",
+  "es": "Procesos y servicios",
+  "fr": "Processus et services",
+  "it": "Processi e servizi",
+  "ja": "プロセスとサービス",
+  "ko": "프로세스 및 서비스",
+  "pl": "Procesy i usługi",
+  "pt-BR": "Processos e serviços",
+  "ru": "Процессы и службы",
+  "zh-Hans": "进程与服务对照"
+ },
+ "複製結果": {
+  "de": "Ergebnis kopieren",
+  "en": "Copy result",
+  "es": "Copiar resultado",
+  "fr": "Copier le résultat",
+  "it": "Copia risultato",
+  "ja": "結果をコピー",
+  "ko": "결과 복사",
+  "pl": "Kopiuj wynik",
+  "pt-BR": "Copiar resultado",
+  "ru": "Копировать результат",
+  "zh-Hans": "复制结果"
+ },
+ "計算機": {
+  "de": "Rechner",
+  "en": "Calculator",
+  "es": "Calculadora",
+  "fr": "Calculatrice",
+  "it": "Calcolatrice",
+  "ja": "電卓",
+  "ko": "계산기",
+  "pl": "Kalkulator",
+  "pt-BR": "Calculadora",
+  "ru": "Калькулятор",
+  "zh-Hans": "计算器"
+ },
+ "起始行號…": {
+  "de": "Erste Zeilennummer…",
+  "en": "Starting line number…",
+  "es": "Número de línea inicial…",
+  "fr": "Numéro de ligne initial…",
+  "it": "Numero della prima riga…",
+  "ja": "開始行番号…",
+  "ko": "시작 줄 번호…",
+  "pl": "Numer pierwszego wiersza…",
+  "pt-BR": "Número da primeira linha…",
+  "ru": "Начальный номер строки…",
+  "zh-Hans": "起始行号…"
+ },
+ "路由表": {
+  "de": "Routingtabelle",
+  "en": "Routing table",
+  "es": "Tabla de enrutamiento",
+  "fr": "Table de routage",
+  "it": "Tabella di routing",
+  "ja": "ルーティングテーブル",
+  "ko": "라우팅 테이블",
+  "pl": "Tablica routingu",
+  "pt-BR": "Tabela de roteamento",
+  "ru": "Таблица маршрутизации",
+  "zh-Hans": "路由表"
+ },
+ "路由追蹤測試（8.8.8.8）": {
+  "de": "Routenverfolgung (8.8.8.8)",
+  "en": "Route trace (8.8.8.8)",
+  "es": "Trazado de ruta (8.8.8.8)",
+  "fr": "Traçage de route (8.8.8.8)",
+  "it": "Tracciamento del percorso (8.8.8.8)",
+  "ja": "経路追跡（8.8.8.8）",
+  "ko": "경로 추적(8.8.8.8)",
+  "pl": "Śledzenie trasy (8.8.8.8)",
+  "pt-BR": "Rastreamento de rota (8.8.8.8)",
+  "ru": "Трассировка маршрута (8.8.8.8)",
+  "zh-Hans": "路由跟踪测试（8.8.8.8）"
+ },
+ "透明模式": {
+  "de": "Transparenzmodus",
+  "en": "Transparent mode",
+  "es": "Modo transparente",
+  "fr": "Mode transparent",
+  "it": "Modalità trasparente",
+  "ja": "透明モード",
+  "ko": "투명 모드",
+  "pl": "Tryb przezroczystości",
+  "pt-BR": "Modo Transparente",
+  "ru": "Прозрачный режим",
+  "zh-Hans": "透明模式"
+ },
+ "選取範圍": {
+  "de": "Auswahl",
+  "en": "Selection",
+  "es": "Selección",
+  "fr": "Sélection",
+  "it": "Selezione",
+  "ja": "選択範囲",
+  "ko": "선택 영역",
+  "pl": "Zaznaczenie",
+  "pt-BR": "Seleção",
+  "ru": "Выделение",
+  "zh-Hans": "选取范围"
+ },
+ "選取至上一個": {
+  "de": "Bis zum vorherigen Treffer auswählen",
+  "en": "Select to previous",
+  "es": "Seleccionar anterior",
+  "fr": "Sélectionner jusqu’au précédent",
+  "it": "Seleziona fino al precedente",
+  "ja": "前まで選択",
+  "ko": "이전 항목까지 선택",
+  "pl": "Zaznacz do poprzedniego",
+  "pt-BR": "Selecionar Anterior",
+  "ru": "Выделить до предыдущего",
+  "zh-Hans": "选取至上一个"
+ },
+ "選取至下一個": {
+  "de": "Bis zum nächsten Treffer auswählen",
+  "en": "Select to next",
+  "es": "Seleccionar siguiente",
+  "fr": "Sélectionner jusqu’au suivant",
+  "it": "Seleziona fino al prossimo",
+  "ja": "次まで選択",
+  "ko": "다음 항목까지 선택",
+  "pl": "Zaznacz do następnego",
+  "pt-BR": "Selecionar Próximo",
+  "ru": "Выделить до следующего",
+  "zh-Hans": "选取至下一个"
+ },
+ "選取至對應括號": {
+  "de": "Bis zur passenden Klammer auswählen",
+  "en": "Select to matching brace",
+  "es": "Selección coincidencia de llave",
+  "fr": "Sélectionner jusqu’à l’accolade associée",
+  "it": "Seleziona fino alla parentesi corrispondente",
+  "ja": "対応する括弧まで選択",
+  "ko": "짝 괄호까지 선택",
+  "pl": "Zaznacz tekst w nawiasach",
+  "pt-BR": "Selecionar até os Pares de Chaves",
+  "ru": "Выделить до парной скобки",
+  "zh-Hans": "选取至对应括号"
+ },
+ "開啟同資料夾上一個檔案": {
+  "de": "Vorherige Datei im Ordner öffnen",
+  "en": "Open previous file in the same folder",
+  "es": "Abrir el archivo anterior de la carpeta",
+  "fr": "Ouvrir le fichier précédent du dossier",
+  "it": "Apri il file precedente nella cartella",
+  "ja": "同じフォルダーの前のファイルを開く",
+  "ko": "같은 폴더의 이전 파일 열기",
+  "pl": "Otwórz poprzedni plik w folderze",
+  "pt-BR": "Abrir arquivo anterior da pasta",
+  "ru": "Открыть предыдущий файл в папке",
+  "zh-Hans": "打开同文件夹上一个文件"
+ },
+ "開啟同資料夾下一個檔案": {
+  "de": "Nächste Datei im Ordner öffnen",
+  "en": "Open next file in the same folder",
+  "es": "Abrir el archivo siguiente de la carpeta",
+  "fr": "Ouvrir le fichier suivant du dossier",
+  "it": "Apri il file successivo nella cartella",
+  "ja": "同じフォルダーの次のファイルを開く",
+  "ko": "같은 폴더의 다음 파일 열기",
+  "pl": "Otwórz następny plik w folderze",
+  "pt-BR": "Abrir próximo arquivo da pasta",
+  "ru": "Открыть следующий файл в папке",
+  "zh-Hans": "打开同文件夹下一个文件"
+ },
+ "開啟方式…": {
+  "de": "Öffnen mit…",
+  "en": "Open with…",
+  "es": "Abrir con…",
+  "fr": "Ouvrir avec…",
+  "it": "Apri con…",
+  "ja": "プログラムから開く…",
+  "ko": "연결 프로그램…",
+  "pl": "Otwórz w…",
+  "pt-BR": "Abrir com…",
+  "ru": "Открыть с помощью…",
+  "zh-Hans": "打开方式…"
+ },
+ "開始": {
+  "de": "Starten",
+  "en": "Start",
+  "es": "Inicio",
+  "fr": "Démarrer",
+  "it": "Avvio",
+  "ja": "起動",
+  "ko": "시작",
+  "pl": "Uruchom",
+  "pt-BR": "Iniciar",
+  "ru": "Запуск",
+  "zh-Hans": "开始"
+ },
+ "附加複製": {
+  "de": "Kopieren und anhängen",
+  "en": "Copy and append",
+  "es": "Copiar y anexar",
+  "fr": "Copier et ajouter",
+  "it": "Copia e accoda",
+  "ja": "コピーして追加",
+  "ko": "복사하여 덧붙이기",
+  "pl": "Kopiuj i dołącz",
+  "pt-BR": "Copiar e acrescentar",
+  "ru": "Копировать с добавлением",
+  "zh-Hans": "附加复制"
+ },
+ "隨機數字": {
+  "de": "Zufallszahl",
+  "en": "Random number",
+  "es": "Número aleatorio",
+  "fr": "Nombre aléatoire",
+  "it": "Numero casuale",
+  "ja": "乱数",
+  "ko": "난수",
+  "pl": "Liczba losowa",
+  "pt-BR": "Número aleatório",
+  "ru": "Случайное число",
+  "zh-Hans": "随机数字"
+ },
+ "預設瀏覽器": {
+  "de": "Standardbrowser",
+  "en": "Default browser",
+  "es": "Navegador predeterminado",
+  "fr": "Navigateur par défaut",
+  "it": "Browser predefinito",
+  "ja": "既定のブラウザー",
+  "ko": "기본 브라우저",
+  "pl": "Domyślna przeglądarka",
+  "pt-BR": "Navegador padrão",
+  "ru": "Браузер по умолчанию",
+  "zh-Hans": "默认浏览器"
+ },
+ "顯示大綱": {
+  "de": "Gliederung anzeigen",
+  "en": "Show outline",
+  "es": "Mostrar estructura",
+  "fr": "Afficher le plan",
+  "it": "Mostra struttura",
+  "ja": "アウトラインを表示",
+  "ko": "개요 표시",
+  "pl": "Pokaż strukturę",
+  "pt-BR": "Mostrar estrutura",
+  "ru": "Показать структуру",
+  "zh-Hans": "显示大纲"
+ },
+ "檔案資訊與位置": {
+  "de": "Dateiinformationen und Speicherort",
+  "en": "File information and location",
+  "es": "Información y ubicación del archivo",
+  "fr": "Informations et emplacement du fichier",
+  "it": "Informazioni e percorso del file",
+  "ja": "ファイル情報と場所",
+  "ko": "파일 정보 및 위치",
+  "pl": "Informacje i lokalizacja pliku",
+  "pt-BR": "Informações e local do arquivo",
+  "ru": "Сведения и расположение файла",
+  "zh-Hans": "文件信息与位置"
+ },
+ "我的最愛": {
+  "de": "Favoriten",
+  "en": "Favorites",
+  "es": "Favoritos",
+  "fr": "Favoris",
+  "it": "Preferiti",
+  "ja": "お気に入り",
+  "ko": "즐겨찾기",
+  "pl": "Ulubione",
+  "pt-BR": "Favoritos",
+  "ru": "Избранное",
+  "zh-Hans": "收藏夹"
+ },
+ "剪貼簿進階": {
+  "de": "Zwischenablagewerkzeuge",
+  "en": "Clipboard tools",
+  "es": "Herramientas del portapapeles",
+  "fr": "Outils du presse-papiers",
+  "it": "Strumenti degli appunti",
+  "ja": "クリップボードツール",
+  "ko": "클립보드 도구",
+  "pl": "Narzędzia schowka",
+  "pt-BR": "Ferramentas da área de transferência",
+  "ru": "Инструменты буфера обмена",
+  "zh-Hans": "剪贴板进阶"
+ },
+ "搜尋與定位進階": {
+  "de": "Suche und Navigation",
+  "en": "Search and navigation",
+  "es": "Búsqueda y navegación",
+  "fr": "Recherche et navigation",
+  "it": "Ricerca e navigazione",
+  "ja": "検索と移動",
+  "ko": "검색 및 이동",
+  "pl": "Wyszukiwanie i nawigacja",
+  "pt-BR": "Pesquisa e navegação",
+  "ru": "Поиск и навигация",
+  "zh-Hans": "搜索与定位进阶"
+ },
+ "選取範圍編輯": {
+  "de": "Auswahlbearbeitung",
+  "en": "Selection editing",
+  "es": "Editar selección",
+  "fr": "Édition de sélection",
+  "it": "Modifica selezione",
+  "ja": "選択範囲の編集",
+  "ko": "선택 영역 편집",
+  "pl": "Edycja zaznaczenia",
+  "pt-BR": "Editar seleção",
+  "ru": "Редактирование выделения",
+  "zh-Hans": "选取范围编辑"
+ },
+ "醒目提示目前選取範圍": {
+  "de": "Aktuelle Auswahl hervorheben",
+  "en": "Highlight current selection",
+  "es": "Resaltar selección actual",
+  "fr": "Surligner la sélection actuelle",
+  "it": "Evidenzia selezione corrente",
+  "ja": "現在の選択範囲を強調",
+  "ko": "현재 선택 영역 강조",
+  "pl": "Podświetl bieżące zaznaczenie",
+  "pt-BR": "Realçar seleção atual",
+  "ru": "Подсветить текущее выделение",
+  "zh-Hans": "突出显示目前选取范围"
+ },
+ "計算數學運算式": {
+  "de": "Mathematische Ausdrücke",
+  "en": "Math expressions",
+  "es": "Expresiones matemáticas",
+  "fr": "Expressions mathématiques",
+  "it": "Espressioni matematiche",
+  "ja": "数式計算",
+  "ko": "수학식",
+  "pl": "Wyrażenia matematyczne",
+  "pt-BR": "Expressões matemáticas",
+  "ru": "Математические выражения",
+  "zh-Hans": "计算数学运算式"
+ },
+ "外部工具": {
+  "de": "Externe Werkzeuge",
+  "en": "External tools",
+  "es": "Herramientas externas",
+  "fr": "Outils externes",
+  "it": "Strumenti esterni",
+  "ja": "外部ツール",
+  "ko": "외부 도구",
+  "pl": "Narzędzia zewnętrzne",
+  "pt-BR": "Ferramentas externas",
+  "ru": "Внешние инструменты",
+  "zh-Hans": "外部工具"
+ },
+ "DNS 伺服器（可留空）": {
+  "en": "DNS server (optional)",
+  "ja": "DNS サーバー（省略可）",
+  "zh-Hans": "DNS 服务器（可留空）"
+ },
+ "DNS 查詢": {
+  "en": "DNS query",
+  "ja": "DNS 照会",
+  "zh-Hans": "DNS 查询"
+ },
+ "DNS 設定": {
+  "en": "DNS configuration",
+  "ja": "DNS 設定",
+  "zh-Hans": "DNS 设置"
+ },
+ "Esc 鍵功能：": {
+  "en": "Esc key:",
+  "ja": "Esc キーの動作：",
+  "zh-Hans": "Esc 键功能："
+ },
+ "Proxy 設定": {
+  "en": "Proxy settings",
+  "ja": "プロキシ設定",
+  "zh-Hans": "代理设置"
+ },
+ "TCP 連線測試": {
+  "en": "TCP connection test",
+  "ja": "TCP 接続テスト",
+  "zh-Hans": "TCP 连接测试"
+ },
+ "主控台（記錄）": {
+  "en": "Console (logs)",
+  "ja": "コンソール（ログ）",
+  "zh-Hans": "控制台（日志）"
+ },
+ "以 zsh 執行；工作資料夾是目前檔案所在位置，$FILE 代表目前檔案的路徑。": {
+  "en": "Runs in zsh from the current file's folder. $FILE is the path of the current file.",
+  "ja": "zsh で実行します。作業フォルダーは現在のファイルの場所、$FILE は現在のファイルのパスです。",
+  "zh-Hans": "用 zsh 执行；工作文件夹是当前文件所在位置，$FILE 代表当前文件的路径。"
+ },
+ "使用字元包含不完整的 Unicode 字元。": {
+  "en": "The characters contain an incomplete Unicode character.",
+  "ja": "不完全な Unicode 文字が含まれています。",
+  "zh-Hans": "使用字符包含不完整的 Unicode 字符。"
+ },
+ "使用字元的深淺太接近，請更換字元或文件字型。": {
+  "en": "The characters are too similar in darkness. Change the characters or the editor font.",
+  "ja": "文字の濃さが近すぎます。文字かフォントを変更してください。",
+  "zh-Hans": "使用字符的深浅太接近，请更换字符或字体。"
+ },
+ "使用字元：": {
+  "en": "Characters:",
+  "ja": "使用文字：",
+  "zh-Hans": "使用字符："
+ },
+ "使用者與群組": {
+  "en": "Users & Groups",
+  "ja": "ユーザとグループ",
+  "zh-Hans": "用户与群组"
+ },
+ "保持比例並置中": {
+  "en": "Keep proportions and center",
+  "ja": "縦横比を保って中央に配置",
+  "zh-Hans": "保持比例并居中"
+ },
+ "全形": {
+  "en": "Full width",
+  "ja": "全角",
+  "zh-Hans": "全角"
+ },
+ "半形": {
+  "en": "Half width",
+  "ja": "半角",
+  "zh-Hans": "半角"
+ },
+ "半形模式請使用 ASCII 英數符號或一般空白。": {
+  "en": "Half-width mode accepts ASCII letters, digits, symbols and spaces only.",
+  "ja": "半角モードでは ASCII の英数字・記号・空白だけを使用できます。",
+  "zh-Hans": "半角模式请使用 ASCII 英数符号或普通空格。"
+ },
+ "半形模式請至少輸入兩個不同的字元。": {
+  "en": "Enter at least two different characters for half-width mode.",
+  "ja": "半角モードでは異なる文字を 2 つ以上入力してください。",
+  "zh-Hans": "半角模式请至少输入两个不同的字符。"
+ },
+ "半形模式需要等寬字型，請先更換編輯區字型。": {
+  "en": "Half-width mode needs a monospaced font. Change the editor font first.",
+  "ja": "半角モードには等幅フォントが必要です。先にエディターのフォントを変更してください。",
+  "zh-Hans": "半角模式需要等宽字体，请先更换编辑区字体。"
+ },
+ "命令執行失敗（代碼 %d）。": {
+  "en": "The command failed (code %d).",
+  "ja": "コマンドが失敗しました（コード %d）。",
+  "zh-Hans": "命令执行失败（代码 %d）。"
+ },
+ "圖片尺寸超過限制。": {
+  "en": "The image is too large.",
+  "ja": "画像のサイズが上限を超えています。",
+  "zh-Hans": "图片尺寸超过限制。"
+ },
+ "圖片檔案無法讀取或超過 64 MiB。": {
+  "en": "The image cannot be read or exceeds 64 MiB.",
+  "ja": "画像を読み取れないか、64 MiB を超えています。",
+  "zh-Hans": "图片文件无法读取或超过 64 MiB。"
+ },
+ "圖片資料不完整或尺寸超出限制。": {
+  "en": "The image data is incomplete or too large.",
+  "ja": "画像データが不完全か、サイズが上限を超えています。",
+  "zh-Hans": "图片数据不完整或尺寸超出限制。"
+ },
+ "在桌面建立替身": {
+  "en": "Create alias on Desktop",
+  "ja": "デスクトップにエイリアスを作成",
+  "zh-Hans": "在桌面创建替身"
+ },
+ "執行失敗（代碼 %d）。": {
+  "en": "Failed (code %d).",
+  "ja": "失敗しました（コード %d）。",
+  "zh-Hans": "执行失败（代码 %d）。"
+ },
+ "執行逾時。": {
+  "en": "Timed out.",
+  "ja": "タイムアウトしました。",
+  "zh-Hans": "执行超时。"
+ },
+ "失去焦點時儲存（已有檔案的文件）": {
+  "en": "Save when the app loses focus (documents that have a file)",
+  "ja": "フォーカスを失ったときに保存（ファイルがある文書）",
+  "zh-Hans": "失去焦点时保存（已有文件的文档）"
+ },
+ "字元寬度：": {
+  "en": "Character width:",
+  "ja": "文字幅：",
+  "zh-Hans": "字符宽度："
+ },
+ "字元檢視器": {
+  "en": "Character Viewer",
+  "ja": "文字ビューア",
+  "zh-Hans": "字符检视器"
+ },
+ "官方網站": {
+  "en": "Official website",
+  "ja": "公式サイト",
+  "zh-Hans": "官方网站"
+ },
+ "寬": {
+  "en": "Width",
+  "ja": "幅",
+  "zh-Hans": "宽"
+ },
+ "高": {
+  "en": "Height",
+  "ja": "高さ",
+  "zh-Hans": "高"
+ },
+ "寬度與高度必須介於 1 至 600 欄／列。": {
+  "en": "Width and height must be between 1 and 600.",
+  "ja": "幅と高さは 1～600 にしてください。",
+  "zh-Hans": "宽度与高度必须介于 1 至 600 列／行。"
+ },
+ "建立時間": {
+  "en": "Created",
+  "ja": "作成日時",
+  "zh-Hans": "创建时间"
+ },
+ "截圖": {
+  "en": "Screenshot",
+  "ja": "スクリーンショット",
+  "zh-Hans": "截屏"
+ },
+ "擁有者與權限": {
+  "en": "Owner and permissions",
+  "ja": "所有者とアクセス権",
+  "zh-Hans": "所有者与权限"
+ },
+ "擷取時間": {
+  "en": "Captured",
+  "ja": "取得日時",
+  "zh-Hans": "采集时间"
+ },
+ "文件在處理期間已變更，沒有插入內容。": {
+  "en": "The document changed during processing. Nothing was inserted.",
+  "ja": "処理中に文書が変更されたため、挿入しませんでした。",
+  "zh-Hans": "文档在处理期间已变更，没有插入内容。"
+ },
+ "明暗反轉": {
+  "en": "Invert brightness",
+  "ja": "明暗を反転",
+  "zh-Hans": "明暗反转"
+ },
+ "最多使用 64 個不同字元。": {
+  "en": "Use at most 64 different characters.",
+  "ja": "使用できる文字は 64 種類までです。",
+  "zh-Hans": "最多使用 64 个不同字符。"
+ },
+ "最小化視窗": {
+  "en": "Minimize window",
+  "ja": "ウインドウを最小化",
+  "zh-Hans": "最小化窗口"
+ },
+ "最近一天的錯誤與故障記錄，顯示最後幾筆（1～200）。": {
+  "en": "Errors and faults from the last day. Number of entries to show (1–200).",
+  "ja": "過去 1 日のエラーと障害の記録。表示する件数（1～200）。",
+  "zh-Hans": "最近一天的错误与故障记录，显示最后几条（1～200）。"
+ },
+ "最近系統錯誤": {
+  "en": "Recent system errors",
+  "ja": "最近のシステムエラー",
+  "zh-Hans": "最近系统错误"
+ },
+ "查詢 %lu 項，失敗 %lu 項。": {
+  "en": "%lu queries, %lu failed.",
+  "ja": "%lu 件を照会、%lu 件失敗。",
+  "zh-Hans": "查询 %lu 项，失败 %lu 项。"
+ },
+ "檔案已被其他程式變更。要重新載入嗎？": {
+  "en": "The file was changed by another application. Reload it?",
+  "ja": "ファイルが別のアプリで変更されました。再読み込みしますか？",
+  "zh-Hans": "文件已被其他程序更改。要重新加载吗？"
+ },
+ "檔案變更通知：": {
+  "en": "File change notification:",
+  "ja": "ファイル変更の通知：",
+  "zh-Hans": "文件变更通知："
+ },
+ "正在執行 SQL…": {
+  "en": "Running SQL…",
+  "ja": "SQL を実行中…",
+  "zh-Hans": "正在执行 SQL…"
+ },
+ "正在收集系統資訊…": {
+  "en": "Collecting system information…",
+  "ja": "システム情報を収集中…",
+  "zh-Hans": "正在收集系统信息…"
+ },
+ "正在查詢系統資訊…": {
+  "en": "Querying system information…",
+  "ja": "システム情報を照会中…",
+  "zh-Hans": "正在查询系统信息…"
+ },
+ "活動監視器": {
+  "en": "Activity Monitor",
+  "ja": "アクティビティモニタ",
+  "zh-Hans": "活动监视器"
+ },
+ "無法取得適合轉換的字型尺寸。": {
+  "en": "The font size could not be measured.",
+  "ja": "フォントの寸法を取得できません。",
+  "zh-Hans": "无法取得适合转换的字体尺寸。"
+ },
+ "無法解碼這個圖片。": {
+  "en": "This image cannot be decoded.",
+  "ja": "この画像をデコードできません。",
+  "zh-Hans": "无法解码这张图片。"
+ },
+ "無法開啟「%@」。": {
+  "en": "\"%@\" could not be opened.",
+  "ja": "「%@」を開けませんでした。",
+  "zh-Hans": "无法打开“%@”。"
+ },
+ "環境變數可能包含密碼或金鑰，請確認後再勾選。": {
+  "en": "Environment variables may contain passwords or keys. Check before selecting them.",
+  "ja": "環境変数にはパスワードやキーが含まれることがあります。確認してから選択してください。",
+  "zh-Hans": "环境变量可能包含密码或密钥，请确认后再勾选。"
+ },
+ "登入項目與背景程式": {
+  "en": "Login Items & Extensions",
+  "ja": "ログイン項目と機能拡張",
+  "zh-Hans": "登录项与扩展"
+ },
+ "目前位置沒有外層區塊。": {
+  "en": "There is no enclosing block here.",
+  "ja": "現在位置の外側にブロックはありません。",
+  "zh-Hans": "当前位置没有外层区块。"
+ },
+ "目前的文件編碼無法表示這些文字，請先將文件改為 UTF-8。": {
+  "en": "The document encoding cannot represent this text. Change the document to UTF-8 first.",
+  "ja": "現在のエンコーディングではこの文字を表せません。先に UTF-8 に変更してください。",
+  "zh-Hans": "当前的文档编码无法表示这些文字，请先将文档改为 UTF-8。"
+ },
+ "磁碟工具程式": {
+  "en": "Disk Utility",
+  "ja": "ディスクユーティリティ",
+  "zh-Hans": "磁盘工具"
+ },
+ "系統設定": {
+  "en": "System Settings",
+  "ja": "システム設定",
+  "zh-Hans": "系统设置"
+ },
+ "終端機": {
+  "en": "Terminal",
+  "ja": "ターミナル",
+  "zh-Hans": "终端"
+ },
+ "結果超過大小上限，沒有插入內容。": {
+  "en": "The result is too large. Nothing was inserted.",
+  "ja": "結果が上限を超えたため、挿入しませんでした。",
+  "zh-Hans": "结果超过大小上限，没有插入内容。"
+ },
+ "網路": {
+  "en": "Network",
+  "ja": "ネットワーク",
+  "zh-Hans": "网络"
+ },
+ "自動重新載入（沒有未儲存的修改時）": {
+  "en": "Reload automatically (when there are no unsaved changes)",
+  "ja": "自動的に再読み込み（未保存の変更がない場合）",
+  "zh-Hans": "自动重新加载（没有未保存的修改时）"
+ },
+ "處理選取的行；沒有選取時處理目前行。": {
+  "en": "Applies to the selected lines, or the current line.",
+  "ja": "選択した行、または現在の行に適用します。",
+  "zh-Hans": "处理选中的行；没有选择时处理当前行。"
+ },
+ "螢幕共享": {
+  "en": "Screen Sharing",
+  "ja": "画面共有",
+  "zh-Hans": "屏幕共享"
+ },
+ "裝置管理描述檔": {
+  "en": "Device management profiles",
+  "ja": "デバイス管理プロファイル",
+  "zh-Hans": "设备管理描述文件"
+ },
+ "視窗標題顯示：": {
+  "en": "Window title:",
+  "ja": "ウインドウのタイトル：",
+  "zh-Hans": "窗口标题显示："
+ },
+ "詢問是否重新載入": {
+  "en": "Ask whether to reload",
+  "ja": "再読み込みするか確認",
+  "zh-Hans": "询问是否重新加载"
+ },
+ "請使用中文字或全形空白，可用一般空格分隔字元。": {
+  "en": "Use Chinese characters or full-width spaces. Separate them with ordinary spaces if you like.",
+  "ja": "漢字か全角空白を使用してください。半角空白で区切れます。",
+  "zh-Hans": "请使用中文字或全角空格，可用普通空格分隔字符。"
+ },
+ "請至少輸入兩個不同的中文字或全形空白。": {
+  "en": "Enter at least two different Chinese characters or full-width spaces.",
+  "ja": "異なる漢字か全角空白を 2 つ以上入力してください。",
+  "zh-Hans": "请至少输入两个不同的中文字或全角空格。"
+ },
+ "請輸入有效的主機名稱或 IP。": {
+  "en": "Enter a valid host name or IP address.",
+  "ja": "有効なホスト名か IP アドレスを入力してください。",
+  "zh-Hans": "请输入有效的主机名或 IP。"
+ },
+ "請輸入有效的主機與連接埠（1～65535）。": {
+  "en": "Enter a valid host and port (1–65535).",
+  "ja": "有効なホストとポート（1～65535）を入力してください。",
+  "zh-Hans": "请输入有效的主机与端口（1～65535）。"
+ },
+ "請選擇圖片。": {
+  "en": "Choose an image.",
+  "ja": "画像を選択してください。",
+  "zh-Hans": "请选择图片。"
+ },
+ "軟體更新": {
+  "en": "Software Update",
+  "ja": "ソフトウェアアップデート",
+  "zh-Hans": "软件更新"
+ },
+ "輸入開始標籤，結尾標籤會自動產生。": {
+  "en": "Enter the opening tag. The closing tag is generated automatically.",
+  "ja": "開始タグを入力すると、終了タグは自動で作成されます。",
+  "zh-Hans": "输入开始标签，结尾标签会自动生成。"
+ },
+ "這個副檔名決定檔案格式，請改用「另存新檔…」。": {
+  "en": "This extension determines the file format. Use Save As instead.",
+  "ja": "この拡張子はファイル形式を決めるため、「別名で保存」を使用してください。",
+  "zh-Hans": "这个扩展名决定文件格式，请改用“另存为…”。"
+ },
+ "進階": {
+  "en": "Advanced",
+  "ja": "詳細",
+  "zh-Hans": "高级"
+ },
+ "選擇圖片…": {
+  "en": "Choose Image…",
+  "ja": "画像を選択…",
+  "zh-Hans": "选择图片…"
+ },
+ "選擇要用來開啟這個檔案的程式。": {
+  "en": "Choose the application to open this file with.",
+  "ja": "このファイルを開くアプリを選択してください。",
+  "zh-Hans": "选择要用来打开这个文件的程序。"
+ },
+ "還原預設字元": {
+  "en": "Restore default characters",
+  "ja": "既定の文字に戻す",
+  "zh-Hans": "还原默认字符"
+ },
+ "重新載入會捨棄目前未儲存的修改。": {
+  "en": "Reloading discards your unsaved changes.",
+  "ja": "再読み込みすると未保存の変更は失われます。",
+  "zh-Hans": "重新加载会丢弃当前未保存的修改。"
+ },
+ "鑰匙圈存取": {
+  "en": "Keychain Access",
+  "ja": "キーチェーンアクセス",
+  "zh-Hans": "钥匙串访问"
+ },
+ "防火牆": {
+  "en": "Firewall",
+  "ja": "ファイアウォール",
+  "zh-Hans": "防火墙"
+ },
+ "電腦名稱": {
+  "en": "Computer name",
+  "ja": "コンピュータ名",
+  "zh-Hans": "计算机名称"
+ },
+ "移至上次變更處": {
+  "en": "Go to last change",
+  "ja": "最後の変更箇所へ移動",
+  "zh-Hans": "转到上次更改处"
+ },
+ "重新命名…": {
+  "en": "Rename…",
+  "ja": "名前を変更…",
+  "zh-Hans": "重命名…"
+ },
+ "開啟前一個檔案": {
+  "en": "Open previous file",
+  "ja": "前のファイルを開く",
+  "zh-Hans": "打开前一个文件"
+ },
+ "靠左對齊": {
+  "en": "Align left",
+  "ja": "左揃え",
+  "zh-Hans": "左对齐"
+ },
+ "靠右對齊": {
+  "en": "Align right",
+  "ja": "右揃え",
+  "zh-Hans": "右对齐"
+ },
+ "置中對齊": {
+  "en": "Center",
+  "ja": "中央揃え",
+  "zh-Hans": "居中对齐"
+ },
+ "左右對齊（段落最後一行除外）": {
+  "en": "Justify (except the last line of a paragraph)",
+  "ja": "両端揃え（段落の最終行を除く）",
+  "zh-Hans": "两端对齐（段落最后一行除外）"
  }
 }

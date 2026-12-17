@@ -1,5 +1,8 @@
 #import "N2Common.h"
+#import <Cocoa/Cocoa.h>
 #import <Security/Security.h>
+
+BOOL N2OpenWebsite(void) { return [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:N2WebsiteURL]]; }
 
 NSString *N2LogsDirectory(void) {
     NSString *base = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject;

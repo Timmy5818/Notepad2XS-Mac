@@ -22,6 +22,8 @@ SCI="$ROOT/vendor/scintilla3112"
 [ -f "$ROOT/build/libscintilla.a" ] || ARCHFLAGS="-arch x86_64" "$ROOT/scripts/build_scintilla.sh" >/dev/null
 "${CXX[@]}" -DSCI_LEXER -I"$SCI/cocoa" -I"$SCI/src" -I"$ROOT/vendor/boost" "$ROOT/tests/test_navigation.mm" "$ROOT/src/BookmarkStore.mm" "$C/ExAlgorithms.cpp" \
   "$ROOT/build/libscintilla.a" -framework Cocoa -framework QuartzCore -o "$OUT/test_navigation"
+"${CXX[@]}" -DSCI_LEXER -I"$SCI/cocoa" -I"$SCI/src" -I"$ROOT/vendor/boostregex" "$ROOT/tests/test_extras.mm" \
+  "$ROOT/build/libscintilla.a" -framework Cocoa -framework QuartzCore -o "$OUT/test_extras"
 set +e
 rc=0
 echo "== 編碼 =="; "$OUT/test_encoding" | tail -1 || rc=1
@@ -37,5 +39,6 @@ echo "== 排版模式核心 =="; "$OUT/test_htmllayout" | grep -E "PASS|✗" || 
 echo "== 圖片內嵌文字 =="; "$OUT/test_image" "$ROOT/resources" | grep -E "✗|通過|失敗" || rc=1
 echo "== 雲端檔案 =="; "$OUT/test_cloud" | grep -E "✗|通過|失敗" || rc=1
 echo "== JSON 與書籤 =="; "$OUT/test_navigation" | grep -E "✗|通過|失敗" || rc=1
+echo "== 進階編輯與正規表示式 =="; "$OUT/test_extras" | grep -E "✗|通過|失敗" || rc=1
 [ $rc = 0 ] && echo "全部測試通過" || echo "有測試失敗"
 exit $rc

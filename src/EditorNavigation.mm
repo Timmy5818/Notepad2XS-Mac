@@ -46,6 +46,18 @@ static BOOL N2AutoPair(ScintillaView *v, unichar key);
     }
     [super insertText:string replacementRange:replacementRange];
 }
+// 設定「按滑鼠右鍵時移動文字游標」：點在選取範圍外才移動
+- (NSMenu *)menuForEvent:(NSEvent *)e {
+    if ([NSUserDefaults.standardUserDefaults boolForKey:@"MoveCaretOnRightClick"]) {
+        ScintillaView *owner = (ScintillaView *)self.superview;
+        while (owner && ![owner isKindOfClass:ScintillaView.class]) owner = (ScintillaView *)owner.superview;
+        NSPoint p = [owner convertPoint:e.locationInWindow fromView:nil];
+        if (!owner.isFlipped) p.y = NSHeight(owner.bounds) - p.y;
+        sptr_t pos = owner ? S(owner, SCI_POSITIONFROMPOINT, (uptr_t)p.x, (sptr_t)p.y) : -1;
+        if (pos >= 0 && (pos < S(owner, SCI_GETSELECTIONSTART) || pos > S(owner, SCI_GETSELECTIONEND))) S(owner, SCI_GOTOPOS, (uptr_t)pos);
+    }
+    return [super menuForEvent:e];
+}
 @end
 
 static void SetPairMark(ScintillaView *v, sptr_t pos, int value) {
@@ -266,13 +278,10 @@ static BOOL SupportsFolding(ScintillaView *v) {
 
 // 尋找視窗「標記符合的行」：回傳標記的行數；-1 規則有誤；-3 無法完成（原有書籤保留）
 - (NSInteger)bookmarkLinesMatching:(NSString *)text options:(N2FindOptions)options {
-    NSData *needle = [text dataUsingEncoding:NSUTF8StringEncoding];
+    NSData *needle = N2SciFindPattern(text, options);
     if (!needle.length) return 0;
     ScintillaView *v = self.sci;
-    int flags = 0;
-    if (options & N2FindMatchCase) flags |= SCFIND_MATCHCASE;
-    if (options & N2FindWholeWord) flags |= SCFIND_WHOLEWORD;
-    if (options & N2FindRegex) flags |= SCFIND_REGEXP | SCFIND_CXX11REGEX;
+    int flags = N2SciFindFlags(options);
     sptr_t length = S(v, SCI_GETLENGTH);
     sptr_t savedStart = S(v, SCI_GETTARGETSTART), savedEnd = S(v, SCI_GETTARGETEND);
     std::vector<sptr_t> lines;

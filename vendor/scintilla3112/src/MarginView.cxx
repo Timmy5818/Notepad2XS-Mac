@@ -52,6 +52,9 @@
 
 using namespace Scintilla;
 
+// Notepad2XS: number shown for the first line (View > Starting line number)
+int N2LineNumberStart = 1;
+
 namespace Scintilla {
 
 void DrawWrapMarker(Surface *surface, PRectangle rcPlace,
@@ -371,7 +374,7 @@ void MarginView::PaintMargin(Surface *surface, Sci::Line topLine, PRectangle rc,
 					if (firstSubLine) {
 						std::string sNumber;
 						if (lineDoc >= 0) {
-							sNumber = std::to_string(lineDoc + 1);
+							sNumber = std::to_string(lineDoc + N2LineNumberStart);
 						}
 						if (model.foldFlags & (SC_FOLDFLAG_LEVELNUMBERS | SC_FOLDFLAG_LINESTATE)) {
 							char number[100] = "";
